@@ -551,9 +551,15 @@
         repEmail: 'principal@sxec.edu.in'
       },
       selectedPlanId: 'plan-pro',
+      selectedSubId: 'sub-1',
       showPlanEditor: false,
       editingPlanId: null,
       planForm: { name: '', price: '', desc: '' },
+      saSubscriptions: [
+        { id: 'sub-1', college: 'IRC college of engineering', code: '4221', plan: 'Institutional Pro', price: '₹49,999/yr', startDate: '2026-09-01', endDate: '2027-08-31', daysRemaining: 271, autoRenew: true, paymentMode: 'Razorpay UPI #pay_92K', status: 'ACTIVE' },
+        { id: 'sub-2', college: 'St. Xavier Arts & Science College', code: '4108', plan: 'Enterprise Campus', price: '₹79,999/yr', startDate: '2026-08-15', endDate: '2027-08-14', daysRemaining: 254, autoRenew: true, paymentMode: 'NEFT Settlement', status: 'ACTIVE' },
+        { id: 'sub-3', college: 'Bharath Polytechnic College', code: '3892', plan: 'Starter Annual', price: '₹24,999/yr', startDate: '2026-11-15', endDate: '2027-01-02', daysRemaining: 30, autoRenew: false, paymentMode: 'Payment Pending', status: 'PENDING_INCHARGE' }
+      ],
       saPlans: [
         { id: 'plan-pro', name: 'Institutional Pro', price: '₹49,999/yr', desc: 'Unlimited Depts · IQAC + NAAC/NBA Automation' },
         { id: 'plan-starter', name: 'Starter Annual', price: '₹24,999/yr', desc: 'Up to 5 Departments · Core IQAC Verification' },
@@ -2343,16 +2349,39 @@
           const tabs = kitSeg('saBillingSeg', stTab, [['subs','Subscriptions'],['plans','Plans'],['payments','Payments']], 'saBillingTab');
           let content = '';
           if (stTab === 'subs') {
+            const selSub = state.selectedSubId ? state.saSubscriptions.find(x => x.id === state.selectedSubId) : null;
             content = `
-              <div class="grid grid-cols-2 gap-2.5">${kpiCard('Active Subs','19','#ecfdf5','#059669')}${kpiCard('Expiring Soon','3','#fffbeb','#d97706')}</div>
-              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
-                <div><div class="font-bold">IRC college of engineering</div><div class="text-[11px] text-[#475569]">Institutional Pro · Renews 2027-08-31</div></div>
-                ${badge('ACTIVE')}
-              </div>
-              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
-                <div><div class="font-bold">Bharath Polytechnic</div><div class="text-[11px] text-[#475569]">Starter Annual · Payment Pending</div></div>
-                ${badge('PENDING_INCHARGE')}
-              </div>`;
+              <div class="grid grid-cols-2 gap-2.5">${kpiCard('Active Subs', String(state.saSubscriptions.filter(x=>x.status==='ACTIVE').length), '#ecfdf5', '#059669')}${kpiCard('Expiring Soon', String(state.saSubscriptions.filter(x=>x.daysRemaining<=45).length), '#fffbeb', '#d97706')}</div>
+              ${selSub ? `
+                <div class="bg-[#eef2ff] border-2 border-[#3D4FB8] rounded-2xl p-3.5 space-y-2">
+                  <div class="flex justify-between items-start gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold text-[#3D4FB8] uppercase tracking-wider">Subscription Details</div>
+                      <div class="font-bold text-sm text-[#172554] truncate">${selSub.college}</div>
+                    </div>
+                    <button type="button" onclick="state.selectedSubId=null;render()" class="text-[#3D4FB8] font-bold shrink-0">✕</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-[11px] bg-white rounded-xl p-2.5 border border-black/10">
+                    <div><div class="text-[#5E6761] text-[10px]">Active Plan</div><div class="font-bold text-[#151A17]">${selSub.plan}</div></div>
+                    <div><div class="text-[#5E6761] text-[10px]">Validity Left</div><div class="font-bold ${selSub.daysRemaining<=45?'text-[#8A5A00]':'text-[#267553]'}">${selSub.daysRemaining} Days Remaining</div></div>
+                    <div><div class="text-[#5E6761] text-[10px]">Annual Price</div><div class="font-bold text-[#3D4FB8]">${selSub.price}</div></div>
+                    <div><div class="text-[#5E6761] text-[10px]">Renewal</div><div class="font-bold text-[#151A17]">${selSub.autoRenew ? 'Auto-Renew ON' : 'Manual'}</div></div>
+                  </div>
+                  <div class="flex justify-between items-center text-[10px] text-[#475569]">
+                    <span>Period: <b>${selSub.startDate}</b> → <b>${selSub.endDate}</b></span>
+                    ${badge(selSub.status)}
+                  </div>
+                </div>
+              ` : ''}
+              ${state.saSubscriptions.map(sub => `
+                <div onclick="state.selectedSubId='${sub.id}';render()" role="button" tabindex="0" class="bg-white border ${state.selectedSubId===sub.id?'border-2 border-[#3D4FB8]':'border-[#e2e8f0]'} rounded-2xl p-3.5 flex justify-between items-center gap-2 cursor-pointer hover:border-[#3D4FB8] transition">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold truncate">${sub.college}</div>
+                    <div class="text-[11px] text-[#475569] truncate">${sub.plan} · <b>${sub.daysRemaining} days left</b> · Exp: ${sub.endDate}</div>
+                  </div>
+                  ${badge(sub.status)}
+                </div>
+              `).join('')}`;
           } else if (stTab === 'plans') {
             content = `
               ${state.saPlans.map(pl => {

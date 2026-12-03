@@ -19,6 +19,32 @@ import com.professor360.app.core.network.Professor360Api
 import com.professor360.app.core.network.UiResult
 import com.professor360.app.core.network.safeApiCall
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+private fun formatValidityRemaining(rawDate: String?): String {
+    val datePart = rawDate?.take(10) ?: return "—"
+    return runCatching {
+        val target = LocalDate.parse(datePart)
+        val days = ChronoUnit.DAYS.between(LocalDate.now(), target)
+        when {
+            days > 0 -> "$days days remaining"
+            days == 0L -> "Expires today"
+            else -> "Expired ${-days} days ago"
+        }
+    }.getOrElse { datePart }
+}
+
+@Composable
+private fun SubscriptionDetailRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+    }
+}
 
 @Composable
 fun SuperAdminDashboardScreen(
@@ -544,6 +570,7 @@ fun SuperAdminSubscriptionsScreen(api: Professor360Api) {
     var paymentsState by remember { mutableStateOf<UiResult<List<PaymentDto>>>(UiResult.Loading) }
     var editingPlan by remember { mutableStateOf<SubscriptionPlanDto?>(null) }
     var showCreatePlan by remember { mutableStateOf(false) }
+    var selectedSubDetail by remember { mutableStateOf<SubscriptionDto?>(null) }
     val scope = rememberCoroutineScope()
 
     fun load() {
@@ -579,6 +606,40 @@ fun SuperAdminSubscriptionsScreen(api: Professor360Api) {
         )
     }
 
+    selectedSubDetail?.let { detailSub ->
+        val effectiveExpiry = detailSub.expiresAt ?: detailSub.endDate
+        val planLabel = detailSub.planName ?: detailSub.plan?.name ?: detailSub.planCode ?: "Plan"
+        val planPrice = detailSub.plan?.let { p -> p.annualPrice ?: p.monthlyPrice ?: p.price }
+        val priceText = if (planPrice != null && detailSub.plan != null) {
+            "${detailSub.plan.currency} $planPrice / ${detailSub.plan.billingCycle ?: "term"}"
+        } else {
+            null
+        }
+        AlertDialog(
+            onDismissRequest = { selectedSubDetail = null },
+            title = { Text(detailSub.collegeName ?: "Institution Subscription") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SubscriptionDetailRow("Active Plan", planLabel)
+                    if (!detailSub.planCode.isNullOrBlank()) {
+                        SubscriptionDetailRow("Plan Code", detailSub.planCode)
+                    }
+                    SubscriptionDetailRow("Validity Left", formatValidityRemaining(effectiveExpiry))
+                    SubscriptionDetailRow("Status", detailSub.status + if (detailSub.isTrial) " (Trial)" else "")
+                    SubscriptionDetailRow("Start Date", detailSub.startDate?.take(10) ?: "—")
+                    SubscriptionDetailRow("Valid Until", effectiveExpiry?.take(10) ?: "—")
+                    SubscriptionDetailRow("Renewal", if (detailSub.autoRenew) "Auto-Renew ON" else "Manual Renewal")
+                    if (priceText != null) {
+                        SubscriptionDetailRow("Plan Price", priceText)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedSubDetail = null }) { Text("Close") }
+            }
+        )
+    }
+
     Scaffold(
         containerColor = BackgroundNeutral,
         topBar = {
@@ -609,18 +670,21 @@ fun SuperAdminSubscriptionsScreen(api: Professor360Api) {
                     } else {
                         LazyColumn(contentPadding = PaddingValues(P360Spacing.lg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(s.data, key = { it.id }) { sub ->
-                                P360Card {
+                                val effectiveExpiry = sub.expiresAt ?: sub.endDate
+                                val validityText = formatValidityRemaining(effectiveExpiry)
+                                P360Card(onClick = { selectedSubDetail = sub }) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(sub.collegeName ?: "Institution", style = MaterialTheme.typography.titleSmall)
-                                            Text(sub.planName ?: sub.planCode ?: "Plan", style = MaterialTheme.typography.bodySmall)
+                                            Text(sub.planName ?: sub.plan?.name ?: sub.planCode ?: "Plan", style = MaterialTheme.typography.bodySmall)
                                         }
                                         SubscriptionStatusBadge(sub.status)
                                     }
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                                        Text("Valid until: ${sub.expiresAt?.take(10) ?: "—"}", style = MaterialTheme.typography.bodySmall)
+                                        Text("$validityText (${effectiveExpiry?.take(10) ?: "—"})", style = MaterialTheme.typography.bodySmall, color = NavyPrimary, fontWeight = FontWeight.Medium)
                                         Text(if (sub.autoRenew) "Auto-Renew: ON" else "Manual Renewal", style = MaterialTheme.typography.labelSmall, color = TealSecondary)
                                     }
+                                    Text("Tap to view subscription details", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                                 }
                             }
                         }
