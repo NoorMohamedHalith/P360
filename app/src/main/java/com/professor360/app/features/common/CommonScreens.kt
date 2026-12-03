@@ -1290,25 +1290,61 @@ fun SettingsScreen(
                 ProfileActionItem("Change Password", Icons.Rounded.LockReset, onChangePassword)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 8.dp))
                 val updState by appViewModel.updateState.collectAsState()
-                Text("App Updates (GitHub Direct OTA)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                val settingsContext = LocalContext.current
+                val notifLauncher = rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+                ) { _ ->
+                    appViewModel.checkForAppUpdate(manual = true)
+                }
+                Text("App Updates (GitHub Releases OTA)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = when (val u = updState) {
-                        is com.professor360.app.core.update.AppUpdateUiState.Checking -> "Checking GitHub for updates..."
-                        is com.professor360.app.core.update.AppUpdateUiState.UpToDate -> "You are on the latest version (v${u.currentVersionName} · build ${u.currentVersionCode})."
-                        is com.professor360.app.core.update.AppUpdateUiState.Available -> "Update v${u.manifest.versionName} is ready to install!"
-                        is com.professor360.app.core.update.AppUpdateUiState.Downloading -> "Downloading update: ${u.progressPercent}%"
+                        is com.professor360.app.core.update.AppUpdateUiState.Checking -> "Checking GitHub Releases for updates..."
+                        is com.professor360.app.core.update.AppUpdateUiState.UpToDate -> "Up to date (v${u.currentVersionName} · build ${u.currentVersionCode})"
+                        is com.professor360.app.core.update.AppUpdateUiState.Available -> "Update v${u.manifest.versionName} (build ${u.manifest.versionCode}) available!"
+                        is com.professor360.app.core.update.AppUpdateUiState.Downloading -> "Downloading v${u.manifest.versionName}: ${u.progressPercent}% (${u.downloadedMb} / ${u.totalMb})"
+                        is com.professor360.app.core.update.AppUpdateUiState.Verifying -> "Verifying SHA-256 & package signature..."
+                        is com.professor360.app.core.update.AppUpdateUiState.ReadyToInstall -> "Verified! Ready to install v${u.manifest.versionName}."
+                        is com.professor360.app.core.update.AppUpdateUiState.NeedsInstallPermission -> "Enable Install Unknown Apps for Professor360 to finish updating."
                         is com.professor360.app.core.update.AppUpdateUiState.Error -> u.message
-                        else -> "Current version: v${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})"
+                        else -> "Installed: v${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (updState is com.professor360.app.core.update.AppUpdateUiState.Error) ErrorRose else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
+                val avail = (updState as? com.professor360.app.core.update.AppUpdateUiState.Available)?.manifest
+                    ?: (updState as? com.professor360.app.core.update.AppUpdateUiState.ReadyToInstall)?.manifest
+                if (avail != null) {
+                    P360PrimaryButton(
+                        text = "Update Now (v${avail.versionName})",
+                        icon = Icons.Rounded.DownloadForOffline,
+                        onClick = { appViewModel.startAppUpdate(settingsContext, avail) }
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
                 P360OutlinedButton(
-                    text = "Check for App Update",
+                    text = if (updState is com.professor360.app.core.update.AppUpdateUiState.Error) "Retry Update Check" else "Check for Updates",
                     icon = Icons.Rounded.SystemUpdate,
-                    onClick = { appViewModel.checkForAppUpdate(manual = true) }
+                    onClick = {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+                            androidx.core.content.ContextCompat.checkSelfPermission(
+                                settingsContext,
+                                android.Manifest.permission.POST_NOTIFICATIONS
+                            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            appViewModel.checkForAppUpdate(manual = true)
+                        }
+                    }
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "In-place updates preserve your account session and local settings. Android may ask once to Allow from this source.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 8.dp))
                 Text("Backend API: ${BuildConfig.BASE_API_URL}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

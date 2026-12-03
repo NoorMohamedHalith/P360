@@ -53,11 +53,17 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
 
     private var startupUpdateChecked = false
+    private var startupUpdateSucceeded = false
 
     init {
         viewModelScope.launch {
+            var wasOnline = false
             container.connectivityObserver.isOnlineFlow.collect { online ->
                 _sessionState.update { it.copy(isOnline = online) }
+                if (online && !wasOnline && !startupUpdateSucceeded) {
+                    checkForAppUpdate(manual = false)
+                }
+                wasOnline = online
             }
         }
         viewModelScope.launch {
@@ -302,14 +308,28 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun checkForAppUpdate(manual: Boolean = false) {
-        if (!manual && startupUpdateChecked) return
+        if (!manual && startupUpdateChecked && startupUpdateSucceeded) return
+        if (!_sessionState.value.isOnline) {
+            if (manual) {
+                _updateState.value = AppUpdateUiState.Error(
+                    "No internet connection. Connect to Wi-Fi or mobile data and tap Retry."
+                )
+            }
+            return
+        }
         startupUpdateChecked = true
         viewModelScope.launch {
             if (manual) _updateState.value = AppUpdateUiState.Checking
             runCatching { AppUpdateChecker.fetchLatestManifest() }
                 .onSuccess { manifest ->
+                    startupUpdateSucceeded = true
                     if (AppUpdateChecker.isRemoteNewer(manifest)) {
-                        _updateState.value = AppUpdateUiState.Available(manifest)
+                        val dismissed = AppUpdateChecker.wasVersionDismissed(getApplication(), manifest.versionCode)
+                        val shouldShow = manual || manifest.mandatory || !dismissed
+                        if (shouldShow) {
+                            AppUpdateChecker.showUpdateNotification(getApplication(), manifest)
+                        }
+                        _updateState.value = AppUpdateUiState.Available(manifest, showDialog = shouldShow)
                     } else if (manual) {
                         _updateState.value = AppUpdateUiState.UpToDate(
                             currentVersionName = BuildConfig.VERSION_NAME,
@@ -320,7 +340,7 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                 .onFailure { err ->
                     if (manual) {
                         _updateState.value = AppUpdateUiState.Error(
-                            err.message ?: "Unable to check GitHub for updates."
+                            err.message ?: "Unable to reach GitHub Releases for update check."
                         )
                     }
                 }
@@ -328,29 +348,53 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun startAppUpdate(context: Context, manifest: AppVersionManifest) {
+        val currentReady = (_updateState.value as? AppUpdateUiState.ReadyToInstall)
+            ?.takeIf { it.manifest.versionCode == manifest.versionCode && it.apkFile.exists() }
         if (!AppUpdateChecker.canInstallPackages(context)) {
-            _updateState.value = AppUpdateUiState.NeedsInstallPermission(manifest)
+            _updateState.value = AppUpdateUiState.NeedsInstallPermission(manifest, currentReady?.apkFile)
             AppUpdateChecker.openInstallPermissionSettings(context)
             return
         }
-        viewModelScope.launch {
-            _updateState.value = AppUpdateUiState.Downloading(0, "0.0 MB", "?")
-            runCatching {
-                val file = AppUpdateChecker.downloadApk(context, manifest.apkUrl) { pct, dlMb, totalMb ->
-                    _updateState.value = AppUpdateUiState.Downloading(pct, dlMb, totalMb)
+        if (currentReady != null) {
+            runCatching { AppUpdateChecker.launchApkInstaller(context, currentReady.apkFile) }
+                .onFailure { err ->
+                    _updateState.value = AppUpdateUiState.Error(
+                        err.message ?: "Unable to launch package installer.",
+                        manifest = manifest
+                    )
                 }
+            return
+        }
+        viewModelScope.launch {
+            _updateState.value = AppUpdateUiState.Downloading(manifest, 0, "0.0 MB", "?")
+            runCatching {
+                val file = AppUpdateChecker.downloadAndVerifyApk(
+                    context = context,
+                    manifest = manifest,
+                    onProgress = { pct, dlMb, totalMb ->
+                        _updateState.value = AppUpdateUiState.Downloading(manifest, pct, dlMb, totalMb)
+                    },
+                    onVerifying = {
+                        _updateState.value = AppUpdateUiState.Verifying(manifest)
+                    }
+                )
+                _updateState.value = AppUpdateUiState.ReadyToInstall(manifest, file)
                 AppUpdateChecker.launchApkInstaller(context, file)
-                _updateState.value = AppUpdateUiState.Available(manifest)
             }.onFailure { err ->
                 _updateState.value = AppUpdateUiState.Error(
-                    err.message ?: "Failed to download APK update.",
+                    err.message ?: "Failed to download or verify APK update.",
                     manifest = manifest
                 )
             }
         }
     }
 
-    fun dismissAppUpdateDialog() {
-        _updateState.value = AppUpdateUiState.Idle
+    fun dismissAppUpdateDialog(manifest: AppVersionManifest? = null) {
+        if (manifest != null && !manifest.mandatory) {
+            AppUpdateChecker.markVersionDismissed(getApplication(), manifest.versionCode)
+            _updateState.value = AppUpdateUiState.Available(manifest, showDialog = false)
+        } else {
+            _updateState.value = AppUpdateUiState.Idle
+        }
     }
 }

@@ -1,0 +1,194 @@
+name: Build & Publish Android APK Release
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'latest-version.json'
+      - 'apk/version.json'
+      - 'apk/*.apk'
+      - '*.md'
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 'Semantic version bump type'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      mandatory:
+        description: 'Mark this release as a mandatory update'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant gradlew execute permission
+        run: chmod +x ./gradlew
+
+      - name: Verify signing secrets are configured
+        run: |
+          if [ -z "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ] || \
+             [ -z "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" ] || \
+             [ -z "${{ secrets.ANDROID_KEY_ALIAS }}" ] || \
+             [ -z "${{ secrets.ANDROID_KEY_PASSWORD }}" ]; then
+            echo "::error::Missing signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). Refusing to generate a mismatched key."
+            exit 1
+          fi
+
+      - name: Calculate monotonic versionCode & versionName
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP_INPUT: ${{ github.event.inputs.bump_type || 'patch' }}
+        run: |
+          source version.properties
+          PROP_CODE=${VERSION_CODE:-1}
+          PROP_NAME=${VERSION_NAME:-1.0.0}
+
+          LATEST_JSON=$(curl -sfL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/latest" || true)
+          RELEASE_TAG=$(echo "$LATEST_JSON" | jq -r '.tag_name // empty')
+          LATEST_VER_URL=$(echo "$LATEST_JSON" | jq -r '.assets[]? | select(.name=="latest-version.json") | .url // empty')
+          RELEASE_CODE=0
+          if [ -n "$LATEST_VER_URL" ]; then
+            RELEASE_CODE=$(curl -sfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" \
+              "$LATEST_VER_URL" | jq -r '.versionCode // 0' || echo 0)
+          fi
+
+          if [ "$PROP_CODE" -gt "$RELEASE_CODE" ]; then
+            NEXT_CODE="$PROP_CODE"
+            NEXT_NAME="$PROP_NAME"
+          else
+            NEXT_CODE=$((RELEASE_CODE + 1))
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${PROP_NAME}"
+            MAJOR=${MAJOR:-1}; MINOR=${MINOR:-0}; PATCH=${PATCH:-0}
+            LAST_MSG=$(git log -1 --pretty=%B)
+            BUMP="$BUMP_INPUT"
+            if echo "$LAST_MSG" | grep -qi '\[major\]'; then BUMP="major"; fi
+            if echo "$LAST_MSG" | grep -qi '\[minor\]'; then BUMP="minor"; fi
+            case "$BUMP" in
+              major) NEXT_NAME="$((MAJOR + 1)).0.0" ;;
+              minor) NEXT_NAME="${MAJOR}.$((MINOR + 1)).0" ;;
+              *)     NEXT_NAME="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
+            esac
+          fi
+
+          echo "VERSION_CODE=${NEXT_CODE}" > version.properties
+          echo "VERSION_NAME=${NEXT_NAME}" >> version.properties
+          echo "version_code=${NEXT_CODE}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${NEXT_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Computed release version: v${NEXT_NAME} (versionCode=${NEXT_CODE})"
+
+      - name: Run unit tests (fail fast if broken)
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Decode Android signing keystore
+        id: keystore
+        run: |
+          KEYSTORE_FILE="${RUNNER_TEMP}/release.keystore"
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$KEYSTORE_FILE"
+          echo "keystore_path=${KEYSTORE_FILE}" >> "$GITHUB_OUTPUT"
+
+      - name: Build signed release APK
+        env:
+          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK signature, packageName, and compute SHA-256
+        id: pkg
+        run: |
+          RAW_APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$RAW_APK" ]; then
+            echo "::error::Expected signed release APK not found at $RAW_APK"
+            exit 1
+          fi
+          BT_DIR=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n 1)
+          "${BT_DIR}/apksigner" verify --print-certs "$RAW_APK"
+          "${BT_DIR}/aapt2" dump badging "$RAW_APK" | head -n 5
+
+          VERSION_NAME="${{ steps.version.outputs.version_name }}"
+          VERSION_CODE="${{ steps.version.outputs.version_code }}"
+          OUT_APK="Professor360-v${VERSION_NAME}.apk"
+          cp "$RAW_APK" "$OUT_APK"
+          cp "$RAW_APK" "apk/Professor360-v1.0.0.apk"
+
+          SHA256=$(sha256sum "$OUT_APK" | awk '{print $1}')
+          FILESIZE=$(stat -c%s "$OUT_APK")
+          RELEASE_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/v${VERSION_NAME}/${OUT_APK}"
+          NOTES=$(git log -1 --pretty=format:"%s" | jq -Rs .)
+          MANDATORY="${{ github.event.inputs.mandatory || 'false' }}"
+
+          cat <<EOF > latest-version.json
+          {
+            "versionCode": ${VERSION_CODE},
+            "versionName": "${VERSION_NAME}",
+            "packageName": "com.professor360.app",
+            "apkUrl": "${APK_URL}",
+            "sha256": "${SHA256}",
+            "fileSize": ${FILESIZE},
+            "releaseDate": "${RELEASE_DATE}",
+            "releaseNotes": ${NOTES},
+            "mandatory": ${MANDATORY}
+          }
+          EOF
+          cp latest-version.json apk/version.json
+          echo "apk_file=${OUT_APK}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          cat latest-version.json
+
+      - name: Publish GitHub Release with APK & latest-version.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.version.outputs.version_name }}"
+          gh release create "$TAG" \
+            "${{ steps.pkg.outputs.apk_file }}" \
+            "latest-version.json" \
+            --title "Professor360 ${TAG} (build ${{ steps.version.outputs.version_code }})" \
+            --notes "Automated release ${TAG} (versionCode ${{ steps.version.outputs.version_code }}). SHA-256: \`${{ steps.pkg.outputs.sha256 }}\`" \
+            --generate-notes
+
+      - name: Sync version.properties and latest-version.json to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add version.properties latest-version.json apk/version.json apk/Professor360-v1.0.0.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update latest-version.json to v${{ steps.version.outputs.version_name }} [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Clean temporary keystore file
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.keystore"

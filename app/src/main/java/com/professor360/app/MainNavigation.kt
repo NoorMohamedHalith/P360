@@ -82,44 +82,63 @@ fun Professor360Root(appViewModel: AppStateViewModel) {
     }
 
     when (val upd = updateState) {
-        is AppUpdateUiState.Available -> AlertDialog(
-            onDismissRequest = { if (!upd.manifest.mandatory) appViewModel.dismissAppUpdateDialog() },
-            title = { Text("Update Available (v${upd.manifest.versionName})") },
+        is AppUpdateUiState.Available -> if (upd.showDialog) AlertDialog(
+            onDismissRequest = { if (!upd.manifest.mandatory) appViewModel.dismissAppUpdateDialog(upd.manifest) },
+            icon = { Icon(Icons.Rounded.SystemUpdate, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            title = { Text("NEW UPDATE AVAILABLE!") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Installed: v${BuildConfig.VERSION_NAME} → Latest on GitHub: v${upd.manifest.versionName}", style = MaterialTheme.typography.bodySmall, color = NavyPrimary)
-                    if (upd.manifest.notes.isNotBlank()) {
-                        Text(upd.manifest.notes, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "Installed: v${BuildConfig.VERSION_NAME}  →  Latest: v${upd.manifest.versionName}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (upd.manifest.releaseDate.isNotBlank()) {
+                        Text("Released: ${upd.manifest.releaseDate.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    if (upd.manifest.effectiveNotes.isNotBlank()) {
+                        Text("What's New:", style = MaterialTheme.typography.labelMedium)
+                        Text(upd.manifest.effectiveNotes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(
+                        "Verified via HTTPS + SHA-256 checksum & signing key check. Your data and login session stay preserved.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TealSecondary
+                    )
                 }
             },
             confirmButton = {
                 Button(onClick = { appViewModel.startAppUpdate(rootContext, upd.manifest) }) {
-                    Text("Update Now")
+                    Text("UPDATE NOW")
                 }
             },
             dismissButton = if (!upd.manifest.mandatory) {
                 {
-                    TextButton(onClick = { appViewModel.dismissAppUpdateDialog() }) { Text("Later") }
+                    TextButton(onClick = { appViewModel.dismissAppUpdateDialog(upd.manifest) }) { Text("LATER") }
                 }
             } else null
         )
         is AppUpdateUiState.NeedsInstallPermission -> AlertDialog(
-            onDismissRequest = { appViewModel.dismissAppUpdateDialog() },
-            title = { Text("Allow App Install") },
-            text = { Text("Please enable \"Allow from this source\" for Professor360 in Android Settings, then tap Continue to install v${upd.manifest.versionName}.") },
+            onDismissRequest = { appViewModel.dismissAppUpdateDialog(upd.manifest) },
+            title = { Text("Enable Install Unknown Apps") },
+            text = {
+                Text(
+                    "To update directly inside the app, enable \"Allow from this source\" for Professor360 in Android Settings, then return and tap Continue Update.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
             confirmButton = {
                 Button(onClick = { appViewModel.startAppUpdate(rootContext, upd.manifest) }) {
                     Text("Continue Update")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { appViewModel.dismissAppUpdateDialog() }) { Text("Cancel") }
+                TextButton(onClick = { appViewModel.dismissAppUpdateDialog(upd.manifest) }) { Text("Cancel") }
             }
         )
         is AppUpdateUiState.Downloading -> AlertDialog(
             onDismissRequest = {},
-            title = { Text("Downloading Update...") },
+            title = { Text("Downloading v${upd.manifest.versionName}...") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     LinearProgressIndicator(
@@ -130,6 +149,35 @@ fun Professor360Root(appViewModel: AppStateViewModel) {
                 }
             },
             confirmButton = {}
+        )
+        is AppUpdateUiState.Verifying -> AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Verifying Update...") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text("Checking SHA-256 integrity, package ID, and signing certificate...", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {}
+        )
+        is AppUpdateUiState.ReadyToInstall -> AlertDialog(
+            onDismissRequest = { appViewModel.dismissAppUpdateDialog(upd.manifest) },
+            title = { Text("Ready to Install v${upd.manifest.versionName}") },
+            text = {
+                Text(
+                    "SHA-256 & package signature verified. Confirm installation in Android's installer to update cleanly without losing app data.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            confirmButton = {
+                Button(onClick = { appViewModel.startAppUpdate(rootContext, upd.manifest) }) {
+                    Text("Open Installer")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { appViewModel.dismissAppUpdateDialog(upd.manifest) }) { Text("Close") }
+            }
         )
         is AppUpdateUiState.Error -> if (upd.manifest != null) {
             AlertDialog(
