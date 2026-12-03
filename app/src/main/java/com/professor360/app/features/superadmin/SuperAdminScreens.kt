@@ -609,11 +609,10 @@ fun SuperAdminSubscriptionsScreen(api: Professor360Api) {
     selectedSubDetail?.let { detailSub ->
         val effectiveExpiry = detailSub.expiresAt ?: detailSub.endDate
         val planLabel = detailSub.planName ?: detailSub.plan?.name ?: detailSub.planCode ?: "Plan"
-        val planPrice = detailSub.plan?.let { p -> p.annualPrice ?: p.monthlyPrice ?: p.price }
-        val priceText = if (planPrice != null && detailSub.plan != null) {
-            "${detailSub.plan.currency} $planPrice / ${detailSub.plan.billingCycle ?: "term"}"
-        } else {
-            null
+        val priceText = detailSub.plan?.let { p ->
+            (p.annualPrice ?: p.monthlyPrice ?: p.price)?.let { amt ->
+                "${p.currency} $amt / ${p.billingCycle ?: "term"}"
+            }
         }
         AlertDialog(
             onDismissRequest = { selectedSubDetail = null },

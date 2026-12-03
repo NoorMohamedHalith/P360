@@ -2094,7 +2094,7 @@
             <div class="p-4 space-y-2.5 text-xs">
               <div class="flex items-center justify-between gap-2 bg-[#eef2ff] rounded-xl px-3 py-2 text-[11px] text-[#172554]">
                 <span>Manage ${state.role === 'HOD' ? 'your department faculty accounts' : 'assigned department faculty'}.</span>
-                ${state.role === 'HOD' ? kitBtn(state.showAddFaculty ? '✕ Close' : '+ Add Faculty', 'state.showAddFaculty=!state.showAddFaculty;state.facPwError="";render()', 'primary', 'shrink-0 px-3') : ''}
+                ${state.role === 'HOD' ? kitBtn(state.showAddFaculty ? '✕ Close' : '+ Add Faculty', 'state.showAddFaculty=!state.showAddFaculty;state.facPwError=null;render()', 'primary', 'shrink-0 px-3') : ''}
               </div>
               ${state.role === 'HOD' && state.showAddFaculty ? `
                 <div class="bg-white border-2 border-[#3D4FB8] rounded-2xl p-3.5 space-y-2">
