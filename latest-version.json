@@ -3,7 +3,7 @@
     "versionName":  "1.0.3",
     "packageName":  "com.professor360.app",
     "apkUrl":  "https://raw.githubusercontent.com/NoorMohamedHalith/P360/main/apk/Professor360-v1.0.0.apk",
-    "sha256":  "23471a436b7e9b2a560f72fe365f6f4b2875118e691af83575cb6501dd1f790f",
+    "sha256":  "672f60b66065a0682a09103989042b783324781af5a4bb9187cb77751b76adb6",
     "fileSize":  2119396,
     "releaseDate":  "2026-12-03T12:26:52Z",
     "releaseNotes":  "- Production GitHub Actions automated APK release pipeline\n- SHA-256 checksum, package ID \u0026 signing certificate verification\n- Automatic update check on launch \u0026 connectivity restore, plus Settings updater\n- Full Dark Mode text/surface contrast fix + IFET \u0026 Tamil Nadu sample colleges",

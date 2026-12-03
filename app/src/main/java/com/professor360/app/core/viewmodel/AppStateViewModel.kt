@@ -43,6 +43,7 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
     val api = container.api
     val resilientApi = container.resilientApi
     val tokenManager = container.tokenManager
+    private val testPrefs = application.getSharedPreferences("p360_test_auth_prefs", Context.MODE_PRIVATE)
     val isSampleMode: Boolean
         get() = resilientApi.isSampleMode
 
@@ -82,6 +83,13 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
             val savedUser = tokenManager.userFlow.first()
 
             if (savedToken.isNullOrBlank()) {
+                val explicitlyLoggedOut = testPrefs.getBoolean("explicitly_logged_out", false)
+                if (!explicitlyLoggedOut) {
+                    val saUser = resilientApi.activateSampleSession(UserRole.SUPER_ADMIN, null)
+                    tokenManager.saveSession("sample-access-SUPER_ADMIN", "sample-refresh-SUPER_ADMIN", saUser)
+                    resolvePostLoginDestination(saUser, null)
+                    return@launch
+                }
                 _sessionState.update {
                     it.copy(
                         isInitializing = false,
@@ -176,6 +184,7 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
     fun quickSampleLogin(role: UserRole) {
         viewModelScope.launch {
+            testPrefs.edit().putBoolean("explicitly_logged_out", false).apply()
             val inst = if (role == UserRole.SUPER_ADMIN) {
                 null
             } else {
@@ -287,6 +296,7 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
     fun logout() {
         viewModelScope.launch {
+            testPrefs.edit().putBoolean("explicitly_logged_out", true).apply()
             tokenManager.clearAuth()
             _sessionState.update {
                 it.copy(
