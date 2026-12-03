@@ -2,6 +2,10 @@
 
 Native Android application (Kotlin + Jetpack Compose + Material 3) for **Professor360**, the multi-tenant educational management and IQAC automation SaaS platform.
 
+## Download Android APK (Install on Mobile)
+- **Signed APK (`v1.0.0`, 12.7 MB)**: [Download Professor360-v1.0.0.apk](https://github.com/NoorMohamedHalith/P360/releases/download/v1.0.0/Professor360-v1.0.0.apk)
+- **Interactive Desktop Mobile Preview**: Run `run_mobile_preview.bat` or `Mobile Preview/run_mobile_preview.bat`.
+
 ## Architecture & Modules
 - `core/designsystem`: Material 3 theme (`NavyPrimary`, `IndigoAccent`, `TealSecondary`, neutral Slate surfaces), typography, spacing tokens, semantic status badges (icon + label), KPI cards, approval workflow timeline, reusable file/camera evidence upload card, and standard UI states (`LoadingStateView`, `EmptyStateView`, `ErrorStateView`, `AccessDeniedView`, `LogoutConfirmationDialog`, `SessionExpiredDialog`, `SuccessConfirmationDialog`).
 - `core/model`: DTOs and domain enums (`UserRole`, `AcademicStatus`, `SubscriptionStatus`, `ActivityCategoryOption`) aligned with the QA backend.
