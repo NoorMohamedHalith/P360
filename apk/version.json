@@ -1,6 +1,6 @@
 {
-    "versionCode":  4,
-    "versionName":  "1.0.3",
+    "versionCode":  5,
+    "versionName":  "1.0.4",
     "packageName":  "com.professor360.app",
     "apkUrl":  "https://raw.githubusercontent.com/NoorMohamedHalith/P360/main/apk/Professor360-v1.0.0.apk",
     "sha256":  "672f60b66065a0682a09103989042b783324781af5a4bb9187cb77751b76adb6",

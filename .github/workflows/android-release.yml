@@ -98,9 +98,10 @@ jobs:
             esac
           fi
 
-          while git rev-parse "refs/tags/v${NEXT_NAME}" >/dev/null 2>&1; do
+          while git rev-parse "refs/tags/v${NEXT_NAME}" >/dev/null 2>&1 || gh release view "v${NEXT_NAME}" >/dev/null 2>&1; do
             IFS='.' read -r M N P <<< "${NEXT_NAME}"
             NEXT_NAME="${M}.${N}.$((P + 1))"
+            NEXT_CODE=$((NEXT_CODE + 1))
           done
 
           echo "VERSION_CODE=${NEXT_CODE}" > version.properties
