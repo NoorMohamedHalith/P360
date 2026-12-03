@@ -66,7 +66,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUMP_INPUT: ${{ github.event.inputs.bump_type || 'patch' }}
         run: |
-          source version.properties
+          eval "$(tr -d '\r' < version.properties)"
           PROP_CODE=${VERSION_CODE:-1}
           PROP_NAME=${VERSION_NAME:-1.0.0}
 
@@ -97,6 +97,11 @@ jobs:
               *)     NEXT_NAME="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
             esac
           fi
+
+          while git rev-parse "refs/tags/v${NEXT_NAME}" >/dev/null 2>&1; do
+            IFS='.' read -r M N P <<< "${NEXT_NAME}"
+            NEXT_NAME="${M}.${N}.$((P + 1))"
+          done
 
           echo "VERSION_CODE=${NEXT_CODE}" > version.properties
           echo "VERSION_NAME=${NEXT_NAME}" >> version.properties
@@ -186,6 +191,7 @@ jobs:
           git add version.properties latest-version.json apk/version.json apk/Professor360-v1.0.0.apk
           if ! git diff --cached --quiet; then
             git commit -m "chore: update latest-version.json to v${{ steps.version.outputs.version_name }} [skip ci]"
+            git pull --rebase origin main || true
             git push origin HEAD:main
           fi
 
