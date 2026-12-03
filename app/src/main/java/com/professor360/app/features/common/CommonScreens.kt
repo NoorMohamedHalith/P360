@@ -357,6 +357,37 @@ fun LoginScreen(
                 Spacer(Modifier.width(6.dp))
                 Text("Platform Super Admin Sign-In")
             }
+
+            P360Card(containerColor = IndigoSoft.copy(alpha = 0.45f), borderColor = IndigoAccent.copy(alpha = 0.25f)) {
+                Text("Preview / Sample Mode (1-Tap Role Login)", style = MaterialTheme.typography.labelLarge, color = NavyPrimary)
+                Text(
+                    "Test any role instantly with IFET College of Engineering & Tamil Nadu sample data.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
+                )
+                val demoRoles = listOf(
+                    UserRole.FACULTY to "Faculty",
+                    UserRole.DEPARTMENT_INCHARGE to "Dept. In-charge",
+                    UserRole.HOD to "HOD",
+                    UserRole.IQAC to "IQAC Coord.",
+                    UserRole.COLLEGE_MANAGEMENT to "Management",
+                    UserRole.SUPER_ADMIN to "Super Admin"
+                )
+                demoRoles.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        pair.forEach { (role, label) ->
+                            P360OutlinedButton(
+                                text = label,
+                                onClick = { appViewModel.quickSampleLogin(role) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -443,6 +474,12 @@ fun SuperAdminLoginScreen(
                             isLoading = false
                         }
                     }
+                )
+                Spacer(Modifier.height(10.dp))
+                P360OutlinedButton(
+                    text = "Quick Sample Login: Super Admin",
+                    icon = Icons.Rounded.AdminPanelSettings,
+                    onClick = { appViewModel.quickSampleLogin(UserRole.SUPER_ADMIN) }
                 )
             }
         }
@@ -626,7 +663,8 @@ fun ProfileScreen(
     onSettings: () -> Unit,
     onHelpSupport: () -> Unit,
     onLogoutClick: () -> Unit,
-    onUserUpdated: (UserDto) -> Unit
+    onUserUpdated: (UserDto) -> Unit,
+    onSwitchPreviewRole: ((UserRole) -> Unit)? = null
 ) {
     var qualification by remember(user) { mutableStateOf(user.qualification ?: "") }
     var phone by remember(user) { mutableStateOf(user.phone ?: "") }
@@ -788,6 +826,48 @@ fun ProfileScreen(
                             }
                         }
                     )
+                }
+            }
+
+            if (onSwitchPreviewRole != null) {
+                P360Card(containerColor = IndigoSoft.copy(alpha = 0.45f), borderColor = IndigoAccent.copy(alpha = 0.25f)) {
+                    Text("Switch Preview Role (Sample Mode)", style = MaterialTheme.typography.titleSmall, color = NavyPrimary)
+                    Text(
+                        "Switch instantly between roles using IFET College of Engineering & Tamil Nadu sample data.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
+                    )
+                    val roles = listOf(
+                        UserRole.FACULTY to "Faculty",
+                        UserRole.DEPARTMENT_INCHARGE to "Dept. In-charge",
+                        UserRole.HOD to "HOD",
+                        UserRole.IQAC to "IQAC Coord.",
+                        UserRole.COLLEGE_MANAGEMENT to "Management",
+                        UserRole.SUPER_ADMIN to "Super Admin"
+                    )
+                    roles.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            pair.forEach { (targetRole, label) ->
+                                val active = user.roleEnum == targetRole
+                                if (active) {
+                                    P360PrimaryButton(
+                                        text = label,
+                                        onClick = { onSwitchPreviewRole(targetRole) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    P360OutlinedButton(
+                                        text = label,
+                                        onClick = { onSwitchPreviewRole(targetRole) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

@@ -349,7 +349,13 @@ private fun AuthenticatedRoleShell(
                     onSettings = { subRoute = SubRoute.SETTINGS },
                     onHelpSupport = { subRoute = SubRoute.HELP_SUPPORT },
                     onLogoutClick = onLogoutClick,
-                    onUserUpdated = { appViewModel.bootstrapSession() }
+                    onUserUpdated = { appViewModel.bootstrapSession() },
+                    onSwitchPreviewRole = if (appViewModel.isSampleMode) {
+                        { targetRole ->
+                            subRoute = SubRoute.NONE
+                            appViewModel.quickSampleLogin(targetRole)
+                        }
+                    } else null
                 )
                 SubRoute.CHANGE_PASSWORD -> ChangePasswordScreen(api = appViewModel.api, onBack = { subRoute = SubRoute.PROFILE })
                 SubRoute.NOTIFICATIONS -> NotificationsScreen(
@@ -499,7 +505,13 @@ private fun AuthenticatedRoleShell(
                         onSettings = { subRoute = SubRoute.SETTINGS },
                         onHelpSupport = { subRoute = SubRoute.HELP_SUPPORT },
                         onLogoutClick = onLogoutClick,
-                        onUserUpdated = { appViewModel.bootstrapSession() }
+                        onUserUpdated = { appViewModel.bootstrapSession() },
+                        onSwitchPreviewRole = if (appViewModel.isSampleMode) {
+                            { targetRole ->
+                                subRoute = SubRoute.NONE
+                                appViewModel.quickSampleLogin(targetRole)
+                            }
+                        } else null
                     )
                 }
 
@@ -535,7 +547,13 @@ private fun AuthenticatedRoleShell(
                         onSettings = { subRoute = SubRoute.SETTINGS },
                         onHelpSupport = { subRoute = SubRoute.HELP_SUPPORT },
                         onLogoutClick = onLogoutClick,
-                        onUserUpdated = { appViewModel.bootstrapSession() }
+                        onUserUpdated = { appViewModel.bootstrapSession() },
+                        onSwitchPreviewRole = if (appViewModel.isSampleMode) {
+                            { targetRole ->
+                                subRoute = SubRoute.NONE
+                                appViewModel.quickSampleLogin(targetRole)
+                            }
+                        } else null
                     )
                 }
 
@@ -575,7 +593,13 @@ private fun AuthenticatedRoleShell(
                         onSettings = { subRoute = SubRoute.SETTINGS },
                         onHelpSupport = { subRoute = SubRoute.HELP_SUPPORT },
                         onLogoutClick = onLogoutClick,
-                        onUserUpdated = { appViewModel.bootstrapSession() }
+                        onUserUpdated = { appViewModel.bootstrapSession() },
+                        onSwitchPreviewRole = if (appViewModel.isSampleMode) {
+                            { targetRole ->
+                                subRoute = SubRoute.NONE
+                                appViewModel.quickSampleLogin(targetRole)
+                            }
+                        } else null
                     )
                 }
 
@@ -619,7 +643,13 @@ private fun AuthenticatedRoleShell(
                         onSettings = { subRoute = SubRoute.SETTINGS },
                         onHelpSupport = { subRoute = SubRoute.HELP_SUPPORT },
                         onLogoutClick = onLogoutClick,
-                        onUserUpdated = { appViewModel.bootstrapSession() }
+                        onUserUpdated = { appViewModel.bootstrapSession() },
+                        onSwitchPreviewRole = if (appViewModel.isSampleMode) {
+                            { targetRole ->
+                                subRoute = SubRoute.NONE
+                                appViewModel.quickSampleLogin(targetRole)
+                            }
+                        } else null
                     )
                 }
 
@@ -663,7 +693,13 @@ private fun AuthenticatedRoleShell(
                         onSettings = { subRoute = SubRoute.SETTINGS },
                         onHelpSupport = { subRoute = SubRoute.HELP_SUPPORT },
                         onLogoutClick = onLogoutClick,
-                        onUserUpdated = { appViewModel.bootstrapSession() }
+                        onUserUpdated = { appViewModel.bootstrapSession() },
+                        onSwitchPreviewRole = if (appViewModel.isSampleMode) {
+                            { targetRole ->
+                                subRoute = SubRoute.NONE
+                                appViewModel.quickSampleLogin(targetRole)
+                            }
+                        } else null
                     )
                 }
                 }

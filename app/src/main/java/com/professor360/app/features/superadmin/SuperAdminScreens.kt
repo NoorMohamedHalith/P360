@@ -293,8 +293,34 @@ fun InstitutionDetailScreen(
 ) {
     var currentInst by remember { mutableStateOf(institution) }
     var busy by remember { mutableStateOf(false) }
+    var confirmRemove by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+
+    if (confirmRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            title = { Text("Remove Institution?") },
+            text = { Text("Remove ${currentInst.name} (${currentInst.code}) from registered institutions?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRemove = false
+                    scope.launch {
+                        busy = true
+                        when (val res = safeApiCall { api.deleteCollege(currentInst.id) }) {
+                            is UiResult.Success -> onBack()
+                            is UiResult.Error -> message = res.message
+                            UiResult.Loading -> Unit
+                        }
+                        busy = false
+                    }
+                }) { Text("Remove", color = ErrorRose) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRemove = false }) { Text("Cancel") }
+            }
+        )
+    }
 
     Scaffold(
         containerColor = BackgroundNeutral,
@@ -335,6 +361,7 @@ fun InstitutionDetailScreen(
                 P360PrimaryButton(
                     text = if (currentInst.isActive) "Suspend" else "Activate",
                     isLoading = busy,
+                    modifier = Modifier.weight(1f),
                     onClick = {
                         scope.launch {
                             busy = true
@@ -354,6 +381,12 @@ fun InstitutionDetailScreen(
                             busy = false
                         }
                     }
+                )
+                P360OutlinedButton(
+                    text = "Remove",
+                    icon = Icons.Rounded.DeleteOutline,
+                    modifier = Modifier.weight(1f),
+                    onClick = { confirmRemove = true }
                 )
             }
         }

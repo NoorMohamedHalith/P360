@@ -521,7 +521,7 @@
       notifEmail: true,
       profile: {
         name: 'Dr. Priya Sundaram',
-        email: 'priya@irce.edu.in',
+        email: 'priya@ifet.ac.in',
         empId: 'FAC-2041',
         dept: 'Artificial Intelligence',
         phone: '+91 98401 22310',
@@ -534,9 +534,9 @@
       newFaculty: { name: '', email: '', empId: '', desig: 'Assistant Professor', password: '' },
       facPwError: '',
       deptFaculty: [
-        { id: 'fac-1', name: 'Prof. Karthik R', desig: 'Assistant Professor', email: 'karthik.ai@irce.edu.in', empId: 'FAC-2019', acts: 9, status: 'ACTIVE' },
-        { id: 'fac-2', name: 'Dr. Priya Sundaram', desig: 'Associate Professor', email: 'priya@irce.edu.in', empId: 'FAC-2041', acts: 14, status: 'ACTIVE' },
-        { id: 'fac-3', name: 'Prof. Vignesh M', desig: 'Assistant Professor', email: 'vignesh.m@irce.edu.in', empId: 'FAC-2058', acts: 6, status: 'CORRECTION' }
+        { id: 'fac-1', name: 'Prof. Karthik R', desig: 'Assistant Professor', email: 'karthik.ai@ifet.ac.in', empId: 'FAC-2019', acts: 9, status: 'ACTIVE' },
+        { id: 'fac-2', name: 'Dr. Priya Sundaram', desig: 'Associate Professor', email: 'priya@ifet.ac.in', empId: 'FAC-2041', acts: 14, status: 'ACTIVE' },
+        { id: 'fac-3', name: 'Prof. Vignesh M', desig: 'Assistant Professor', email: 'vignesh.m@ifet.ac.in', empId: 'FAC-2058', acts: 6, status: 'CORRECTION' }
       ],
       reportsHistory: [
         { id: 'rep-1', title: 'IQAC Annual AQAR Summary', meta: 'PDF · AY 2026-27 · Generated 2026-11-28', status: 'READY' }
@@ -556,9 +556,9 @@
       editingPlanId: null,
       planForm: { name: '', price: '', desc: '' },
       saSubscriptions: [
-        { id: 'sub-1', college: 'IRC college of engineering', code: '4221', plan: 'Institutional Pro', price: '₹49,999/yr', startDate: '2026-09-01', endDate: '2027-08-31', daysRemaining: 271, autoRenew: true, paymentMode: 'Razorpay UPI #pay_92K', status: 'ACTIVE' },
-        { id: 'sub-2', college: 'St. Xavier Arts & Science College', code: '4108', plan: 'Enterprise Campus', price: '₹79,999/yr', startDate: '2026-08-15', endDate: '2027-08-14', daysRemaining: 254, autoRenew: true, paymentMode: 'NEFT Settlement', status: 'ACTIVE' },
-        { id: 'sub-3', college: 'Bharath Polytechnic College', code: '3892', plan: 'Starter Annual', price: '₹24,999/yr', startDate: '2026-11-15', endDate: '2027-01-02', daysRemaining: 30, autoRenew: false, paymentMode: 'Payment Pending', status: 'PENDING_INCHARGE' }
+        { id: 'sub-1', college: 'IFET College of Engineering', code: '4221', plan: 'Institutional Pro', price: '₹49,999/yr', startDate: '2026-09-01', endDate: '2027-08-31', daysRemaining: 271, autoRenew: true, paymentMode: 'Razorpay UPI #pay_92K', status: 'ACTIVE' },
+        { id: 'sub-2', college: 'PSG College of Technology', code: '1008', plan: 'Enterprise Campus', price: '₹79,999/yr', startDate: '2026-08-15', endDate: '2027-08-14', daysRemaining: 254, autoRenew: true, paymentMode: 'NEFT Settlement', status: 'ACTIVE' },
+        { id: 'sub-3', college: 'Mepco Schlenk Engineering College', code: '4082', plan: 'Starter Annual', price: '₹24,999/yr', startDate: '2026-11-15', endDate: '2027-01-02', daysRemaining: 30, autoRenew: false, paymentMode: 'Trial / Pending Renewal', status: 'PENDING_INCHARGE' }
       ],
       saPlans: [
         { id: 'plan-pro', name: 'Institutional Pro', price: '₹49,999/yr', desc: 'Unlimited Depts · IQAC + NAAC/NBA Automation' },
@@ -566,9 +566,11 @@
         { id: 'plan-ent', name: 'Enterprise Campus', price: '₹79,999/yr', desc: 'Multi-Campus + Dedicated IQAC Onboarding & SLA' }
       ],
       colleges: [
-        { code: '4221', name: 'IRC college of engineering', city: 'Villupuram · Tamilnadu', status: 'ACTIVE', depts: 6, plan: 'Institutional Pro', acc: 'NBA' },
-        { code: '4108', name: 'St. Xavier Arts & Science College', city: 'Tirunelveli · Tamilnadu', status: 'ACTIVE', depts: 9, plan: 'Enterprise Campus', acc: 'NAAC' },
-        { code: '3892', name: 'Bharath Polytechnic College', city: 'Coimbatore · Tamilnadu', status: 'PENDING_INCHARGE', depts: 5, plan: 'Starter Annual', acc: 'AICTE' }
+        { code: '4221', name: 'IFET College of Engineering', city: 'Villupuram · Tamil Nadu', status: 'ACTIVE', depts: 6, plan: 'Institutional Pro', acc: 'NBA & NAAC A+' },
+        { code: '1008', name: 'PSG College of Technology', city: 'Coimbatore · Tamil Nadu', status: 'ACTIVE', depts: 12, plan: 'Enterprise Campus', acc: 'NBA & NAAC A++' },
+        { code: '2041', name: 'Thiagarajar College of Engineering', city: 'Madurai · Tamil Nadu', status: 'ACTIVE', depts: 9, plan: 'Institutional Pro', acc: 'NBA & NAAC A+' },
+        { code: '3015', name: 'SSN College of Engineering', city: 'Chennai · Tamil Nadu', status: 'ACTIVE', depts: 10, plan: 'Enterprise Campus', acc: 'NAAC A++' },
+        { code: '4082', name: 'Mepco Schlenk Engineering College', city: 'Sivakasi · Tamil Nadu', status: 'PENDING_INCHARGE', depts: 8, plan: 'Starter Annual', acc: 'NBA & NAAC A' }
       ],
       activities: [
         { id: 'act-1', title: 'IEEE Conference Paper on Edge ML', meta: 'CONFERENCE · Anna University · 2026-10-18', cat: 'PENDING', status: 'PENDING_HOD', cert: 'IEEE_Edge_ML_Paper.pdf', action: "openSub('ACTIVITY_TIMELINE')" },
@@ -581,7 +583,7 @@
         { id: 'ver-2', title: 'Patent: Smart Attendance IoT', fac: 'Dr. Priya Sundaram · AI & DS', status: 'APPROVED', badgeKey: 'APPROVED', cert: 'Patent_Grant_IoT.pdf', remark: 'Verified by HOD' },
         { id: 'ver-3', title: 'FDP on Deep Learning', fac: 'Prof. Vignesh M · AI & DS', status: 'CORRECTION', badgeKey: 'CORRECTION', cert: 'FDP_DeepLearning.pdf', remark: 'Signature missing on page 1.' }
       ],
-      selectedInst: { name: 'IRC college of engineering', code: '4221', city: 'Villupuram', state: 'Tamilnadu', acc: 'NBA' }
+      selectedInst: { name: 'IFET College of Engineering', code: '4221', city: 'Villupuram', state: 'Tamil Nadu', acc: 'NBA & NAAC A+' }
     };
 
     function showToast(msg) {
@@ -1883,7 +1885,7 @@
               </div>
               <div><label class="font-semibold text-[#475569]">Full Name</label><input value="Prof. Anitha Devi" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" /></div>
               <div><label class="font-semibold text-[#475569]">Employee ID</label><input value="EMP-1092" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" /></div>
-              <div><label class="font-semibold text-[#475569]">Official Email</label><input value="anitha@irce.edu.in" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" /></div>
+              <div><label class="font-semibold text-[#475569]">Official Email</label><input value="anitha@ifet.ac.in" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" /></div>
               ${kitBtn('Create Account', 'goBack()', 'primary')}
             </div>
           </div>`;
@@ -1976,7 +1978,7 @@
               </div>
               <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-3 text-xs">
                 <div class="text-base font-bold">Welcome Back</div>
-                <input placeholder="Official Email" value="faculty@irce.edu.in" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2.5" />
+                <input placeholder="Official Email" value="faculty@ifet.ac.in" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2.5" />
                 <input type="password" value="••••••••" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2.5" />
                 <div class="flex justify-between text-[#1e3a8a] font-semibold">
                   <button type="button" onclick="state.pwForm={current:'',next:'',confirm:'',error:''};setTab('ACTIVATE')" class="hover:underline">Activate Account</button>
@@ -2053,7 +2055,7 @@
               `}
             </div>`;
         }
-        return topBar('Faculty Home', 'Artificial Intelligence · IRCE') + `
+        return topBar('Faculty Home', 'Artificial Intelligence · IFET') + `
           <div class="p-4 space-y-3">
             ${kitBtn('+ Add Academic Activity', "openSub('ADD_ACTIVITY')", 'primary')}
             <div class="grid grid-cols-2 gap-2.5">
@@ -2079,11 +2081,11 @@
             <div class="p-4 space-y-2.5">
               ${kitBtn('+ Create HOD / In-charge / Faculty', "openSub('CREATE_USER')", 'primary')}
               <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
-                <div><div class="text-xs font-bold">Dr. S. Meenakshi</div><div class="text-[11px] text-[#475569]">hod.ai@irce.edu.in · AI & DS</div></div>
+                <div><div class="text-xs font-bold">Dr. S. Meenakshi</div><div class="text-[11px] text-[#475569]">hod.ai@ifet.ac.in · AI & DS</div></div>
                 <span class="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#7c3aed] text-[10px] font-bold">HOD</span>
               </div>
               <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
-                <div><div class="text-xs font-bold">Prof. Arun V</div><div class="text-[11px] text-[#475569]">arun.it@irce.edu.in · IT</div></div>
+                <div><div class="text-xs font-bold">Prof. Arun V</div><div class="text-[11px] text-[#475569]">arun.it@ifet.ac.in · IT</div></div>
                 <span class="px-2 py-0.5 rounded bg-[#eff6ff] text-[#2563eb] text-[10px] font-bold">In-charge</span>
               </div>
             </div>`;
@@ -2219,7 +2221,7 @@
               <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5">
                 <input value="Dr. R. Subramanian" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
                 <input value="IQAC-001" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
-                <input value="iqac@irce.edu.in" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="iqac@ifet.ac.in" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
                 <input value="+91 9876543210" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
                 <button onclick="state.mgmtStage=3;render()" class="w-full py-2.5 rounded-xl bg-[#1e3a8a] text-white font-bold">Create IQAC Coordinator → Stage 3</button>
               </div>
@@ -2421,7 +2423,7 @@
           } else {
             content = `
               <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
-                <div><div class="font-bold">IRC Engineering · ₹49,999</div><div class="text-[11px] text-[#475569]">2026-09-01 · Verified Settlement</div></div>
+                <div><div class="font-bold">IFET College of Engineering · ₹49,999</div><div class="text-[11px] text-[#475569]">2026-09-01 · Verified Settlement</div></div>
                 ${badge('APPROVED')}
               </div>
               <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">

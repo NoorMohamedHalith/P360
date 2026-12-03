@@ -98,6 +98,9 @@ interface Professor360Api {
     @POST("colleges/{id}/complete-setup/")
     suspend fun completeCollegeSetup(@Path("id") id: String): MessageResponse
 
+    @DELETE("colleges/{id}/")
+    suspend fun deleteCollege(@Path("id") id: String): MessageResponse
+
     @GET("plans/")
     suspend fun getPlatformPlans(): List<SubscriptionPlanDto>
 

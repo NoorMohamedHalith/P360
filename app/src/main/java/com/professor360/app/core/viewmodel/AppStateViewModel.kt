@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.professor360.app.Professor360App
 import com.professor360.app.core.model.*
 import com.professor360.app.core.network.NetworkModule
+import com.professor360.app.core.network.SampleCatalog
 import com.professor360.app.core.network.UiResult
 import com.professor360.app.core.network.safeApiCall
 import kotlinx.coroutines.flow.*
@@ -35,7 +36,10 @@ data class SessionUiState(
 class AppStateViewModel(application: Application) : AndroidViewModel(application) {
     private val container = (application as Professor360App).container
     val api = container.api
+    val resilientApi = container.resilientApi
     val tokenManager = container.tokenManager
+    val isSampleMode: Boolean
+        get() = resilientApi.isSampleMode
 
     private val _sessionState = MutableStateFlow(SessionUiState())
     val sessionState: StateFlow<SessionUiState> = _sessionState.asStateFlow()
@@ -69,6 +73,12 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
                         startDestination = if (savedInst != null) AppStartDestination.LOGIN else AppStartDestination.INSTITUTION_SELECTION
                     )
                 }
+                return@launch
+            }
+
+            if (savedToken.startsWith("sample-access-") && savedUser != null) {
+                resilientApi.activateSampleSession(savedUser.roleEnum, savedInst)
+                resolvePostLoginDestination(savedUser, savedInst)
                 return@launch
             }
 
@@ -145,6 +155,22 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
             }
             is UiResult.Error -> result
             UiResult.Loading -> UiResult.Loading
+        }
+    }
+
+    fun quickSampleLogin(role: UserRole) {
+        viewModelScope.launch {
+            val inst = if (role == UserRole.SUPER_ADMIN) {
+                null
+            } else {
+                _sessionState.value.selectedInstitution ?: SampleCatalog.defaultInstitutions.first()
+            }
+            if (inst != null) {
+                tokenManager.saveInstitution(inst)
+            }
+            val user = resilientApi.activateSampleSession(role, inst)
+            tokenManager.saveSession("sample-access-${role.apiValue}", "sample-refresh-${role.apiValue}", user)
+            resolvePostLoginDestination(user, inst)
         }
     }
 
