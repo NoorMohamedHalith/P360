@@ -29,7 +29,7 @@ del /f /q "apk\Professor360-aligned.apk"
 echo [4/4] Pushing APK + version.json update to GitHub main...
 git add app\build.gradle.kts apk\version.json apk\Professor360-v1.0.0.apk
 git commit -m "Release APK auto-update build"
-git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 -c http.lowSpeedLimit=0 -c http.lowSpeedTime=999999 push origin main || goto :fail
+git -c pack.compression=1 -c http.lowSpeedLimit=0 -c http.lowSpeedTime=999999 push origin main || goto :fail
 echo Done! Mobile phones will detect the update automatically.
 pause
 exit /b 0
