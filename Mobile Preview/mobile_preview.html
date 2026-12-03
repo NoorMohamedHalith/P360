@@ -550,6 +550,15 @@
         rep: 'Mr. Rajesh Kumar',
         repEmail: 'principal@sxec.edu.in'
       },
+      selectedPlanId: 'plan-pro',
+      showPlanEditor: false,
+      editingPlanId: null,
+      planForm: { name: '', price: '', desc: '' },
+      saPlans: [
+        { id: 'plan-pro', name: 'Institutional Pro', price: '₹49,999/yr', desc: 'Unlimited Depts · IQAC + NAAC/NBA Automation' },
+        { id: 'plan-starter', name: 'Starter Annual', price: '₹24,999/yr', desc: 'Up to 5 Departments · Core IQAC Verification' },
+        { id: 'plan-ent', name: 'Enterprise Campus', price: '₹79,999/yr', desc: 'Multi-Campus + Dedicated IQAC Onboarding & SLA' }
+      ],
       colleges: [
         { code: '4221', name: 'IRC college of engineering', city: 'Villupuram · Tamilnadu', status: 'ACTIVE', depts: 6, plan: 'Institutional Pro', acc: 'NBA' },
         { code: '4108', name: 'St. Xavier Arts & Science College', city: 'Tirunelveli · Tamilnadu', status: 'ACTIVE', depts: 9, plan: 'Enterprise Campus', acc: 'NAAC' },
@@ -746,6 +755,50 @@
       state.tab = 'verify';
       state.verifyFilter = decision;
       showToast(decision === 'APPROVED' ? `Approved by ${state.role}!` : 'Correction requested!');
+      render();
+    }
+    function removeSuperAdminCollege(code) {
+      const target = state.colleges.find(c => c.code === code);
+      state.colleges = state.colleges.filter(c => c.code !== code);
+      if (state.selectedCollegeCode === code) state.selectedCollegeCode = null;
+      showToast('Removed institution: ' + (target ? target.name : code));
+      render();
+    }
+    function selectSaPlan(id) {
+      state.selectedPlanId = id;
+      showToast('Selected plan: ' + ((state.saPlans.find(p => p.id === id) || {}).name || id));
+      render();
+    }
+    function openPlanEditor(editId = null) {
+      const target = editId ? state.saPlans.find(p => p.id === editId) : null;
+      state.editingPlanId = target ? target.id : null;
+      state.planForm = target
+        ? { name: target.name, price: target.price, desc: target.desc }
+        : { name: '', price: '', desc: '' };
+      state.showPlanEditor = true;
+      render();
+    }
+    function saveSaPlan() {
+      const f = state.planForm;
+      if (!f.name.trim() || !f.price.trim()) {
+        showToast('Plan name and annual price are required');
+        render(); return;
+      }
+      if (state.editingPlanId) {
+        const idx = state.saPlans.findIndex(p => p.id === state.editingPlanId);
+        if (idx >= 0) {
+          state.saPlans[idx] = { ...state.saPlans[idx], name: f.name.trim(), price: f.price.trim(), desc: f.desc.trim() || 'Custom institutional tier' };
+          state.selectedPlanId = state.saPlans[idx].id;
+        }
+        showToast('Subscription plan updated');
+      } else {
+        const newPlan = { id: 'plan-' + Date.now(), name: f.name.trim(), price: f.price.trim(), desc: f.desc.trim() || 'Custom institutional tier' };
+        state.saPlans.unshift(newPlan);
+        state.selectedPlanId = newPlan.id;
+        showToast('Created plan: ' + newPlan.name);
+      }
+      state.showPlanEditor = false;
+      state.editingPlanId = null;
       render();
     }
     function completeOnboarding() {
@@ -2265,18 +2318,24 @@
                 ${kitBtn('+ Register', "state.regStep=1;openSub('REGISTER_INST')", 'primary', 'shrink-0')}
               </div>
               ${detail ? `
-                <div class="bg-[#eef2ff] border border-[#c7d2fe] rounded-2xl p-3.5 space-y-1.5">
-                  <div class="flex justify-between items-center"><span class="font-bold text-[#172554]">${detail.name}</span><button onclick="state.selectedCollegeCode=null;render()" class="text-[#3D4FB8] font-bold">✕ Close</button></div>
+                <div class="bg-[#eef2ff] border border-[#c7d2fe] rounded-2xl p-3.5 space-y-2">
+                  <div class="flex justify-between items-center gap-2"><span class="font-bold text-[#172554] truncate">${detail.name}</span><button type="button" onclick="state.selectedCollegeCode=null;render()" class="text-[#3D4FB8] font-bold shrink-0">✕ Close</button></div>
                   <div class="text-[11px] text-[#1e293b]">Code: ${detail.code} · Plan: ${detail.plan} · ${detail.depts} Registered Depts</div>
                   <div class="text-[10px] text-[#475569]">🛡 Academic activities &amp; faculty evidence remain hidden from Super Admin.</div>
+                  <div class="pt-1 flex justify-end">
+                    ${kitBtn('🗑 Remove Institution', `removeSuperAdminCollege('${detail.code}')`, 'soft-danger', 'px-3')}
+                  </div>
                 </div>
               ` : ''}
-              ${colleges.map(c => `
-                <div onclick="state.selectedCollegeCode='${c.code}';render()" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center cursor-pointer hover:border-[#3D4FB8]">
-                  <div><div class="font-bold">${c.name}</div><div class="text-[11px] text-[#475569]">Code: ${c.code} · ${c.city}</div></div>
-                  ${badge(c.status)}
+              ${colleges.length ? colleges.map(c => `
+                <div onclick="state.selectedCollegeCode='${c.code}';render()" class="bg-white border ${state.selectedCollegeCode===c.code?'border-[#3D4FB8]':'border-[#e2e8f0]'} rounded-2xl p-3.5 flex justify-between items-center gap-2 cursor-pointer hover:border-[#3D4FB8]">
+                  <div class="min-w-0 flex-1"><div class="font-bold truncate">${c.name}</div><div class="text-[11px] text-[#475569] truncate">Code: ${c.code} · ${c.city}</div></div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${badge(c.status)}
+                    <button type="button" onclick="event.stopPropagation();removeSuperAdminCollege('${c.code}')" class="mdb-btn mdb-btn-soft-danger px-2.5 text-[10px]" style="min-height:28px" aria-label="Remove ${c.name}">Remove</button>
+                  </div>
                 </div>
-              `).join('')}
+              `).join('') : `<div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 text-center text-[#5E6761]">No institutions found.</div>`}
             </div>`;
         }
         if (state.tab === 'subs') {
@@ -2296,15 +2355,40 @@
               </div>`;
           } else if (stTab === 'plans') {
             content = `
-              <div class="bg-white border-2 border-[#3D4FB8] rounded-2xl p-3.5 space-y-1">
-                <div class="flex justify-between"><span class="font-bold">Institutional Pro</span><span class="font-bold text-[#3D4FB8]">₹49,999/yr</span></div>
-                <div class="text-[11px] text-[#475569]">Unlimited Depts · IQAC + NAAC/NBA Automation</div>
-              </div>
-              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-1">
-                <div class="flex justify-between"><span class="font-bold">Starter Annual</span><span class="font-bold text-[#3D4FB8]">₹24,999/yr</span></div>
-                <div class="text-[11px] text-[#475569]">Up to 5 Departments · Core IQAC Verification</div>
-              </div>
-              ${kitBtn('+ Create / Edit Subscription Plan', '', 'primary')}`;
+              ${state.saPlans.map(pl => {
+                const isSel = state.selectedPlanId === pl.id;
+                return `
+                  <div onclick="selectSaPlan('${pl.id}')" role="button" tabindex="0" class="bg-white ${isSel ? 'border-2 border-[#3D4FB8]' : 'border border-[#e2e8f0]'} rounded-2xl p-3.5 space-y-1.5 cursor-pointer hover:border-[#3D4FB8] transition">
+                    <div class="flex justify-between items-center gap-2">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="font-bold truncate">${pl.name}</span>
+                        ${isSel ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#EEF1FA] text-[#3D4FB8]">✓ Selected</span>` : ''}
+                      </div>
+                      <span class="font-bold text-[#3D4FB8] shrink-0">${pl.price}</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-2">
+                      <span class="text-[11px] text-[#475569] truncate">${pl.desc}</span>
+                      <button type="button" onclick="event.stopPropagation();openPlanEditor('${pl.id}')" class="text-[10px] font-bold text-[#3D4FB8] shrink-0 hover:underline">✎ Edit</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+              ${state.showPlanEditor ? `
+                <div class="bg-white border-2 border-[#3D4FB8] rounded-2xl p-3.5 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="font-bold text-xs">${state.editingPlanId ? 'Edit Subscription Plan' : 'Create Subscription Plan'}</span>
+                    <button type="button" onclick="state.showPlanEditor=false;render()" class="text-xs font-bold text-[#5E6761]">✕</button>
+                  </div>
+                  <input value="${(state.planForm.name||'').replace(/"/g,'&quot;')}" oninput="state.planForm.name=this.value" placeholder="Plan Name (e.g. Starter Annual)" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs" />
+                  <input value="${(state.planForm.price||'').replace(/"/g,'&quot;')}" oninput="state.planForm.price=this.value" placeholder="Price (e.g. ₹24,999/yr)" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs" />
+                  <input value="${(state.planForm.desc||'').replace(/"/g,'&quot;')}" oninput="state.planForm.desc=this.value" placeholder="Features Summary" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs" />
+                  ${kitBtn(state.editingPlanId ? 'Save Plan Changes' : 'Save New Plan', 'saveSaPlan()', 'primary')}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 gap-2">
+                  ${kitBtn('✎ Edit Selected', "openPlanEditor(state.selectedPlanId)", 'secondary')}
+                  ${kitBtn('+ Create Plan', "openPlanEditor(null)", 'primary')}
+                </div>
+              `}`;
           } else {
             content = `
               <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
