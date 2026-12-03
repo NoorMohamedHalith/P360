@@ -1,14 +1,19 @@
 package com.professor360.app.core.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.professor360.app.BuildConfig
 import com.professor360.app.Professor360App
 import com.professor360.app.core.model.*
 import com.professor360.app.core.network.NetworkModule
 import com.professor360.app.core.network.SampleCatalog
 import com.professor360.app.core.network.UiResult
 import com.professor360.app.core.network.safeApiCall
+import com.professor360.app.core.update.AppUpdateChecker
+import com.professor360.app.core.update.AppUpdateUiState
+import com.professor360.app.core.update.AppVersionManifest
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -43,6 +48,11 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
     private val _sessionState = MutableStateFlow(SessionUiState())
     val sessionState: StateFlow<SessionUiState> = _sessionState.asStateFlow()
+
+    private val _updateState = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
+    val updateState: StateFlow<AppUpdateUiState> = _updateState.asStateFlow()
+
+    private var startupUpdateChecked = false
 
     init {
         viewModelScope.launch {
@@ -289,5 +299,58 @@ class AppStateViewModel(application: Application) : AndroidViewModel(application
 
     fun dismissSessionExpired() {
         logout()
+    }
+
+    fun checkForAppUpdate(manual: Boolean = false) {
+        if (!manual && startupUpdateChecked) return
+        startupUpdateChecked = true
+        viewModelScope.launch {
+            if (manual) _updateState.value = AppUpdateUiState.Checking
+            runCatching { AppUpdateChecker.fetchLatestManifest() }
+                .onSuccess { manifest ->
+                    if (AppUpdateChecker.isRemoteNewer(manifest)) {
+                        _updateState.value = AppUpdateUiState.Available(manifest)
+                    } else if (manual) {
+                        _updateState.value = AppUpdateUiState.UpToDate(
+                            currentVersionName = BuildConfig.VERSION_NAME,
+                            currentVersionCode = BuildConfig.VERSION_CODE
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    if (manual) {
+                        _updateState.value = AppUpdateUiState.Error(
+                            err.message ?: "Unable to check GitHub for updates."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun startAppUpdate(context: Context, manifest: AppVersionManifest) {
+        if (!AppUpdateChecker.canInstallPackages(context)) {
+            _updateState.value = AppUpdateUiState.NeedsInstallPermission(manifest)
+            AppUpdateChecker.openInstallPermissionSettings(context)
+            return
+        }
+        viewModelScope.launch {
+            _updateState.value = AppUpdateUiState.Downloading(0, "0.0 MB", "?")
+            runCatching {
+                val file = AppUpdateChecker.downloadApk(context, manifest.apkUrl) { pct, dlMb, totalMb ->
+                    _updateState.value = AppUpdateUiState.Downloading(pct, dlMb, totalMb)
+                }
+                AppUpdateChecker.launchApkInstaller(context, file)
+                _updateState.value = AppUpdateUiState.Available(manifest)
+            }.onFailure { err ->
+                _updateState.value = AppUpdateUiState.Error(
+                    err.message ?: "Failed to download APK update.",
+                    manifest = manifest
+                )
+            }
+        }
+    }
+
+    fun dismissAppUpdateDialog() {
+        _updateState.value = AppUpdateUiState.Idle
     }
 }

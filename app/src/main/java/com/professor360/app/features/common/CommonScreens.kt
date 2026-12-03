@@ -1289,8 +1289,30 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
                 ProfileActionItem("Change Password", Icons.Rounded.LockReset, onChangePassword)
                 HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 8.dp))
+                val updState by appViewModel.updateState.collectAsState()
+                Text("App Updates (GitHub Direct OTA)", style = MaterialTheme.typography.labelLarge, color = NavyPrimary)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = when (val u = updState) {
+                        is com.professor360.app.core.update.AppUpdateUiState.Checking -> "Checking GitHub for updates..."
+                        is com.professor360.app.core.update.AppUpdateUiState.UpToDate -> "You are on the latest version (v${u.currentVersionName} · build ${u.currentVersionCode})."
+                        is com.professor360.app.core.update.AppUpdateUiState.Available -> "Update v${u.manifest.versionName} is ready to install!"
+                        is com.professor360.app.core.update.AppUpdateUiState.Downloading -> "Downloading update: ${u.progressPercent}%"
+                        is com.professor360.app.core.update.AppUpdateUiState.Error -> u.message
+                        else -> "Current version: v${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
+                Spacer(Modifier.height(8.dp))
+                P360OutlinedButton(
+                    text = "Check for App Update",
+                    icon = Icons.Rounded.SystemUpdate,
+                    onClick = { appViewModel.checkForAppUpdate(manual = true) }
+                )
+                HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 8.dp))
                 Text("Backend API: ${BuildConfig.BASE_API_URL}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
-                Text("App Version: ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                Text("App Version: ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})", style = MaterialTheme.typography.bodySmall, color = TextMuted)
             }
         }
     }

@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.professor360.app.core.designsystem.*
 import com.professor360.app.core.model.*
+import com.professor360.app.core.update.AppUpdateUiState
 import com.professor360.app.core.viewmodel.AppStartDestination
 import com.professor360.app.core.viewmodel.AppStateViewModel
 import com.professor360.app.features.common.*
@@ -64,14 +65,88 @@ private data class NavTab(
 @Composable
 fun Professor360Root(appViewModel: AppStateViewModel) {
     val session by appViewModel.sessionState.collectAsState()
+    val updateState by appViewModel.updateState.collectAsState()
+    val rootContext = androidx.compose.ui.platform.LocalContext.current
     var authMode by remember { mutableStateOf(AuthScreenMode.INSTITUTION_SELECTION) }
     var showLogoutDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        appViewModel.checkForAppUpdate(manual = false)
+    }
 
     LaunchedEffect(session.startDestination) {
         authMode = when (session.startDestination) {
             AppStartDestination.LOGIN -> AuthScreenMode.LOGIN
             else -> AuthScreenMode.INSTITUTION_SELECTION
         }
+    }
+
+    when (val upd = updateState) {
+        is AppUpdateUiState.Available -> AlertDialog(
+            onDismissRequest = { if (!upd.manifest.mandatory) appViewModel.dismissAppUpdateDialog() },
+            title = { Text("Update Available (v${upd.manifest.versionName})") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Installed: v${BuildConfig.VERSION_NAME} → Latest on GitHub: v${upd.manifest.versionName}", style = MaterialTheme.typography.bodySmall, color = NavyPrimary)
+                    if (upd.manifest.notes.isNotBlank()) {
+                        Text(upd.manifest.notes, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = { appViewModel.startAppUpdate(rootContext, upd.manifest) }) {
+                    Text("Update Now")
+                }
+            },
+            dismissButton = if (!upd.manifest.mandatory) {
+                {
+                    TextButton(onClick = { appViewModel.dismissAppUpdateDialog() }) { Text("Later") }
+                }
+            } else null
+        )
+        is AppUpdateUiState.NeedsInstallPermission -> AlertDialog(
+            onDismissRequest = { appViewModel.dismissAppUpdateDialog() },
+            title = { Text("Allow App Install") },
+            text = { Text("Please enable \"Allow from this source\" for Professor360 in Android Settings, then tap Continue to install v${upd.manifest.versionName}.") },
+            confirmButton = {
+                Button(onClick = { appViewModel.startAppUpdate(rootContext, upd.manifest) }) {
+                    Text("Continue Update")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { appViewModel.dismissAppUpdateDialog() }) { Text("Cancel") }
+            }
+        )
+        is AppUpdateUiState.Downloading -> AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Downloading Update...") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LinearProgressIndicator(
+                        progress = { upd.progressPercent / 100f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("${upd.progressPercent}% (${upd.downloadedMb} / ${upd.totalMb})", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {}
+        )
+        is AppUpdateUiState.Error -> if (upd.manifest != null) {
+            AlertDialog(
+                onDismissRequest = { appViewModel.dismissAppUpdateDialog() },
+                title = { Text("Update Error") },
+                text = { Text(upd.message, style = MaterialTheme.typography.bodySmall) },
+                confirmButton = {
+                    Button(onClick = { appViewModel.startAppUpdate(rootContext, upd.manifest) }) {
+                        Text("Retry")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { appViewModel.dismissAppUpdateDialog() }) { Text("Close") }
+                }
+            )
+        }
+        else -> Unit
     }
 
     if (session.sessionExpired) {

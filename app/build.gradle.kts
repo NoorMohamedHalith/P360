@@ -14,14 +14,19 @@ android {
         applicationId = "com.professor360.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField(
             "String",
             "BASE_API_URL",
             "\"https://professor360-qa-backend.vercel.app/api/v1/\""
+        )
+        buildConfigField(
+            "String",
+            "GITHUB_UPDATE_VERSION_URL",
+            "\"https://raw.githubusercontent.com/NoorMohamedHalith/P360/main/apk/version.json\""
         )
     }
 
