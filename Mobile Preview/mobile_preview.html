@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Professor360 — Android App Interactive Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --mdb-ease-out: cubic-bezier(.2,.8,.2,1);
+      --mdb-ease-spring: cubic-bezier(.34,1.56,.64,1);
+      --mdb-ease-expo: cubic-bezier(.16,1,.3,1);
+      --mdb-skeleton: #E9EDE8;
+      --mdb-skeleton-hi: #F6F8F5;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    #phoneBody.p360-dark { background: #111815 !important; color: #F2F5F3 !important; }
+    #phoneBody.p360-dark .bg-white, #phoneBody.p360-dark .bg-\[\#f8fafc\], #phoneBody.p360-dark .bg-\[\#F8FAF8\] { background-color: #18211C !important; color: #F2F5F3 !important; }
+    #phoneBody.p360-dark .bg-\[\#F4F6F3\], #phoneBody.p360-dark .bg-\[\#f1f5f9\], #phoneBody.p360-dark .bg-\[\#eef2ff\] { background-color: #25302A !important; color: #F2F5F3 !important; }
+    #phoneBody.p360-dark .text-\[\#0f172a\], #phoneBody.p360-dark .text-\[\#151A17\], #phoneBody.p360-dark .text-\[\#071D3A\], #phoneBody.p360-dark .text-\[\#172554\] { color: #F2F5F3 !important; }
+    #phoneBody.p360-dark .text-\[\#475569\], #phoneBody.p360-dark .text-\[\#5E6761\], #phoneBody.p360-dark .text-\[\#64748b\] { color: #9AA49E !important; }
+    #phoneBody.p360-dark .border-\[\#e2e8f0\], #phoneBody.p360-dark .border-black\/10 { border-color: rgba(255,255,255,0.12) !important; }
+    #phoneBody.p360-dark .mdb-input { background: #25302A !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12) !important; }
+    #phoneBody.p360-dark input.mdb-input__control { color: #F2F5F3 !important; }
+    #phoneBody.p360-dark input:not(.mdb-input__control), #phoneBody.p360-dark textarea { background-color: #25302A !important; color: #F2F5F3 !important; border-color: rgba(255,255,255,0.16) !important; }
+    #phoneBody.p360-dark .mdb-chip { background: #25302A; color: #F2F5F3; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+    #phoneBody.p360-dark .mdb-chips__pill { background: #A3E2BF; }
+    #phoneBody.p360-dark .mdb-chip[aria-pressed="true"] { color: #0E1411 !important; }
+    #phoneBody.p360-dark .mdb-select__trigger { background: #25302A; color: #F2F5F3; border-color: rgba(255,255,255,0.16); }
+    #phoneBottomNav.p360-dark { background: #18211C !important; border-color: rgba(255,255,255,0.10) !important; color: #F2F5F3 !important; }
+    #phoneBottomNav.p360-dark button { color: #9AA49E; }
+    #phoneBottomNav.p360-dark button[aria-selected="true"] { color: #A3E2BF !important; }
+    #phoneBottomNav.p360-dark .mdb-jelly-bar__pill { background: #1F3A2C; border-color: rgba(163,226,191,0.3); }
+
+    #phoneBody, #phoneBody input, #phoneBody select, #phoneBody textarea {
+      color-scheme: light;
+    }
+    #phoneBody input:not(.mdb-input__control), #phoneBody select, #phoneBody textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    #phoneBody input.mdb-input__control {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      outline: 0 !important;
+      color: #151A17 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    #phoneBody input::placeholder, #phoneBody textarea::placeholder {
+      color: #64748b !important;
+    }
+    /* mydbxui-kit Skeleton Shimmer */
+    .mdb-skeleton {
+      background-color: var(--mdb-skeleton);
+      background-image: linear-gradient(100deg, transparent 25%, var(--mdb-skeleton-hi) 50%, transparent 75%);
+      background-size: 220% 100%;
+      background-repeat: no-repeat;
+      animation: mdb-shimmer 1.6s ease-in-out infinite;
+    }
+    @keyframes mdb-shimmer {
+      from { background-position: 180% 0; }
+      to { background-position: -180% 0; }
+    }
+    /* mydbxui-kit ErrorPage Dot Grid + Motion */
+    .mdb-ep { position: relative; isolation: isolate; overflow: hidden; }
+    .mdb-ep::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle, rgba(21,26,23,.12) 1px, transparent 1.6px) 0 0 / 20px 20px;
+      -webkit-mask: radial-gradient(ellipse 68% 60% at 50% 42%, #000 0%, transparent 78%);
+      mask: radial-gradient(ellipse 68% 60% at 50% 42%, #000 0%, transparent 78%);
+    }
+    .mdb-ep__digit { animation: mdb-ep-drop 0.85s var(--mdb-ease-spring) backwards; }
+    .mdb-ep__digit[data-pos="2"] { animation-delay: 0.14s; }
+    .mdb-ep__glyph { animation: mdb-ep-pop 0.95s var(--mdb-ease-spring) 0.08s backwards; }
+    .mdb-ep__halo { animation: mdb-ep-breathe 4s ease-in-out 0.8s infinite; }
+    .mdb-ep__pill { animation: mdb-ep-up 0.55s var(--mdb-ease-expo) 0.16s backwards; }
+    .mdb-ep__title { animation: mdb-ep-up 0.65s var(--mdb-ease-expo) 0.22s backwards; }
+    .mdb-ep__desc { animation: mdb-ep-up 0.65s var(--mdb-ease-expo) 0.28s backwards; }
+    .mdb-ep__actions { animation: mdb-ep-up 0.65s var(--mdb-ease-expo) 0.34s backwards; }
+    .mdb-ep__ref { animation: mdb-ep-up 0.65s var(--mdb-ease-expo) 0.4s backwards; }
+    @keyframes mdb-ep-drop { 0% { opacity: 0; transform: translateY(-55%) scaleY(1.1); } 60% { opacity: 1; } }
+    @keyframes mdb-ep-pop { from { opacity: 0; transform: scale(0.3) rotate(-50deg); } }
+    @keyframes mdb-ep-breathe { 50% { transform: scale(1.09); opacity: 0.72; } }
+    @keyframes mdb-ep-up { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+    .mdb-ep__glyph svg * { transform-box: view-box; }
+    .mdb-ep__glyph :is(.mdb-ep__m-lens, .mdb-ep__q, .mdb-ep__shackle, .mdb-ep__minute, .mdb-ep__hour, .mdb-ep__gear-big, .mdb-ep__gear-small) {
+      transform-origin: 60px 60px;
+    }
+    .mdb-ep__m-lens { animation: mdb-ep-search 6s ease-in-out 0.8s infinite; }
+    .mdb-ep__q { animation: mdb-ep-bob 3s ease-in-out 0.8s infinite; }
+    @keyframes mdb-ep-search { 25% { transform: translate(-5px,-4px) rotate(-7deg); } 50% { transform: translate(4px,-6px) rotate(5deg); } 75% { transform: translate(5px,3px) rotate(-3deg); } }
+    @keyframes mdb-ep-bob { 50% { transform: translateY(-3px); } }
+    .mdb-ep__shackle { animation: mdb-ep-tug 4.2s var(--mdb-ease-out) 0.6s infinite; }
+    @keyframes mdb-ep-tug { 0%, 22%, 100% { transform: none; } 5% { transform: translateY(-7px); } 10% { transform: translateY(0); } 15% { transform: translateY(-5px); } }
+    .mdb-ep__minute { animation: mdb-ep-spin-once 3.8s var(--mdb-ease-expo) 0.5s infinite; }
+    .mdb-ep__hour { animation: mdb-ep-hour 3.8s var(--mdb-ease-expo) 0.5s infinite; }
+    @keyframes mdb-ep-spin-once { 0% { transform: rotate(0); } 40%, 100% { transform: rotate(360deg); } }
+    @keyframes mdb-ep-hour { 0% { transform: rotate(0); } 40%, 100% { transform: rotate(30deg); } }
+    .mdb-ep__gear-big { animation: mdb-ep-turn 12s linear infinite; }
+    .mdb-ep__gear-small { animation: mdb-ep-turn 6s linear infinite reverse; }
+    @keyframes mdb-ep-turn { to { transform: rotate(360deg); } }
+    .mdb-ep__bar { opacity: 0.2; animation: mdb-ep-bar 3.4s ease-out 0.4s infinite; animation-delay: calc(0.4s + var(--b) * 0.22s); }
+    .mdb-ep__slash { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mdb-ep-slash 3.4s var(--mdb-ease-expo) 0.4s infinite; }
+    @keyframes mdb-ep-bar { 0% { opacity: 0.2; } 10%, 40% { opacity: 1; } 60%, 100% { opacity: 0.2; } }
+    @keyframes mdb-ep-slash { 0%, 45% { stroke-dashoffset: 1; opacity: 1; } 60%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+    /* mydbxui-kit Button (.mdb-btn) */
+    .mdb-btn {
+      position: relative; isolate: isolate; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+      font-weight: 600; font-size: 12px; line-height: 1; cursor: pointer;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+      transition: transform 0.22s var(--mdb-ease-out), box-shadow 0.26s var(--mdb-ease-out), filter 0.2s;
+    }
+    .mdb-btn::after {
+      content: ""; position: absolute; inset: -2px; z-index: 1; pointer-events: none;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.38) 48%, transparent 66%);
+      transform: translateX(-130%); transition: transform 0.8s var(--mdb-ease-out);
+    }
+    .mdb-btn:hover::after { transform: translateX(130%); }
+    .mdb-btn:hover { transform: translateY(-1px); filter: saturate(1.06) brightness(1.02); }
+    .mdb-btn:active { transform: scale(0.96); transition-duration: 90ms; }
+    .mdb-btn-primary {
+      background: linear-gradient(180deg, #3D4FB8, #2F3E9A); color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(61,79,184,.36), inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    .mdb-btn-secondary {
+      background: #ffffff; color: #151A17;
+      box-shadow: 0 0 0 1px rgba(21,26,23,.11), 0 4px 12px -6px rgba(30,50,40,.18);
+    }
+    .mdb-btn-danger {
+      background: linear-gradient(180deg, #C83E41, #A82B2E); color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(184,50,53,.32), inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    .mdb-btn-soft-danger {
+      background: #FBE4E3; color: #B83235;
+    }
+    .mdb-btn__ripple {
+      position: absolute; z-index: 1; border-radius: 50%; background: currentColor; opacity: 0.22;
+      transform: scale(0); pointer-events: none; animation: mdb-btn-ripple 0.6s var(--mdb-ease-out) forwards;
+    }
+    @keyframes mdb-btn-ripple { to { transform: scale(1); opacity: 0; } }
+
+    /* mydbxui-kit Pill Search Input (.mdb-input) */
+    .mdb-input {
+      position: relative; display: flex; align-items: center; gap: 8px;
+      height: 40px; padding: 0 8px 0 14px; border-radius: 999px;
+      background: #F4F6F3; box-shadow: inset 0 0 0 1px rgba(21,26,23,.09);
+      transition: background-color 0.2s, box-shadow 0.24s var(--mdb-ease-out);
+      cursor: text;
+    }
+    .mdb-input:hover:not(:focus-within) { background: #ECEFEB; }
+    .mdb-input:focus-within {
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1.5px #3D4FB8, 0 0 0 4px rgba(61,79,184,.15);
+    }
+    .mdb-input__control {
+      flex: 1; min-width: 0; height: 100%; border: 0; outline: 0;
+      background: transparent !important; color: #151A17 !important; font-size: 12px;
+    }
+    .mdb-input__clear {
+      width: 26px; height: 26px; border-radius: 50%; border: 0; background: transparent;
+      color: #5E6761; display: grid; place-items: center; cursor: pointer;
+      transition: background-color 0.15s, transform 0.25s var(--mdb-ease-spring);
+    }
+    .mdb-input__clear:hover { background: rgba(21,26,23,.08); color: #151A17; }
+    .mdb-input__clear:active { transform: scale(0.86); }
+
+    /* mydbxui-kit FilterChips with sliding jelly highlight (.mdb-chips) */
+    .mdb-chips {
+      position: relative; isolate: isolate; display: flex; flex-wrap: nowrap; overflow: visible;
+      width: 100%; align-items: center; justify-content: space-between; gap: 4px; padding: 2px;
+    }
+    .mdb-chips::-webkit-scrollbar { display: none; }
+    .mdb-chips__pill {
+      position: absolute; z-index: 1;
+      top: var(--_t, 2px); left: var(--_l, 2px); bottom: var(--_b, 2px); right: var(--_r, 2px);
+      border-radius: 999px; background: #151A17; opacity: 0; pointer-events: none;
+    }
+    .mdb-chips[data-placed] > .mdb-chips__pill { opacity: 1; }
+    .mdb-jelly-bar { position: relative; isolate: isolate; }
+    .mdb-jelly-bar__pill {
+      position: absolute; z-index: 0;
+      top: var(--_t, 2px); left: var(--_l, 2px); bottom: var(--_b, 2px); right: var(--_r, 2px);
+      border-radius: 12px; background: #eef2ff; border: 1px solid rgba(61,79,184,0.22);
+      opacity: 0; pointer-events: none;
+    }
+    .mdb-jelly-bar[data-placed] > .mdb-jelly-bar__pill { opacity: 1; }
+    .mdb-jelly-bar > *:not(.mdb-jelly-bar__pill) { position: relative; z-index: 1; }
+    .mdb-chip {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 28px; padding: 0 7px; border: 0; border-radius: 999px; flex: 1 1 auto; min-width: 0;
+      background: #ffffff; box-shadow: 0 0 0 1px rgba(21,26,23,.09); color: #151A17;
+      font-size: 10px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.18s ease, box-shadow 0.18s ease, transform 0.22s var(--mdb-ease-out);
+    }
+    .mdb-chip > * { position: relative; z-index: 2; }
+    .mdb-chip:active { transform: scale(0.95); transition-duration: 90ms; }
+    .mdb-chip[aria-pressed="true"] { background: transparent; color: #ffffff; box-shadow: 0 0 0 1px transparent; }
+    .mdb-chips:not([data-placed]) > .mdb-chip[aria-pressed="true"] { background: #151A17; }
+    .mdb-chip__dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+    .mdb-chip__count { color: #5E6761; font-variant-numeric: tabular-nums; transition: color 0.18s; }
+    .mdb-chip[aria-pressed="true"] .mdb-chip__count { color: rgba(255,255,255,.72); }
+
+    /* mydbxui-kit Segmented Tabs (.mdb-seg) */
+    .mdb-seg {
+      position: relative; isolate: isolate; display: flex; gap: 3px; padding: 3px;
+      border-radius: 999px; background: #F4F6F3; box-shadow: inset 0 0 0 1px rgba(21,26,23,.08);
+    }
+    .mdb-seg__pill {
+      position: absolute; z-index: 1;
+      top: var(--_t, 3px); left: var(--_l, 3px); bottom: var(--_b, 3px); right: var(--_r, 3px);
+      border-radius: 999px; background: #151A17; opacity: 0; pointer-events: none;
+    }
+    .mdb-seg[data-placed] > .mdb-seg__pill { opacity: 1; }
+    .mdb-seg button {
+      position: relative; z-index: 2; flex: 1; height: 30px; border: 0; border-radius: 999px;
+      background: transparent; color: #5E6761; font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+    .mdb-seg button:active { transform: scale(0.96); }
+    .mdb-seg button[aria-selected="true"] { color: #ffffff; }
+    .mdb-seg:not([data-placed]) button[aria-selected="true"] { background: #151A17; }
+
+    /* mydbxui-kit Jelly Checkbox & Switch */
+    .mdb-jelly-check {
+      position: relative; display: inline-grid; place-items: center;
+      width: 22px; height: 22px; border-radius: 7px; background: #ffffff; flex: none;
+      box-shadow: inset 0 0 0 1.5px rgba(21,26,23,.18), 0 1px 2px rgba(30,50,40,.06);
+      cursor: pointer; transition: background 0.2s, box-shadow 0.2s, transform 0.5s var(--mdb-ease-spring);
+    }
+    .mdb-choice:active .mdb-jelly-check, .mdb-jelly-check:active { transform: scale(0.84, 0.90); transition-duration: 0.12s; }
+    .mdb-jelly-check[data-checked="true"] {
+      background: linear-gradient(180deg, #3D4FB8, #2F3E9A);
+      box-shadow: 0 4px 10px -4px rgba(61,79,184,.45), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .mdb-jelly-tick {
+      stroke: #ffffff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.16s ease-in;
+    }
+    .mdb-jelly-check[data-checked="true"] .mdb-jelly-tick {
+      stroke-dashoffset: 0; transition: stroke-dashoffset 0.3s var(--mdb-ease-out) 0.08s;
+    }
+    .mdb-jelly-switch {
+      width: 44px; height: 24px; border-radius: 999px; background: rgba(21,26,23,.18);
+      padding: 3px; cursor: pointer; display: flex; align-items: center;
+      transition: background-color 0.22s ease;
+    }
+    .mdb-jelly-switch[data-checked="true"] { background: #358459; }
+    .mdb-jelly-thumb {
+      width: 18px; height: 18px; border-radius: 999px; background: #ffffff;
+      box-shadow: 0 2px 4px rgba(0,0,0,.18);
+      transition: transform 0.45s var(--mdb-ease-spring), width 0.24s var(--mdb-ease-spring);
+    }
+    .mdb-jelly-switch:active .mdb-jelly-thumb { width: 24px; }
+    .mdb-jelly-switch[data-checked="true"] .mdb-jelly-thumb { transform: translateX(20px); }
+    .mdb-jelly-switch[data-checked="true"]:active .mdb-jelly-thumb { transform: translateX(14px); }
+
+    /* mydbxui-kit Certificate Preview Modal (.mdb-dialog-jelly from dialog.css) */
+    .mdb-cert-backdrop {
+      position: absolute; inset: 0; z-index: 50;
+      background: rgba(16, 24, 20, .38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      display: grid; place-items: center; padding: 14px;
+      animation: mdb-cert-fade 0.25s ease;
+    }
+    @keyframes mdb-cert-fade { from { opacity: 0; } }
+    .mdb-cert-dialog {
+      position: relative; width: 100%; border-radius: 20px; background: #ffffff;
+      box-shadow: 0 24px 50px -18px rgba(30,50,40,.35), 0 0 0 1px rgba(21,26,23,.08);
+      animation: mdb-dialog-jelly 0.6s var(--mdb-ease-out);
+      overflow: hidden;
+    }
+    @keyframes mdb-dialog-jelly {
+      0% { opacity: 0; transform: translateY(14px) scale(0.9, 0.86); }
+      38% { opacity: 1; transform: translateY(-2px) scale(1.025, 0.97); }
+      62% { transform: scale(0.99, 1.015); }
+      82% { transform: scale(1.004, 0.997); }
+      100% { transform: none; }
+    }
+    .mdb-cert-close {
+      position: absolute; top: 8px; right: 8px; z-index: 5;
+      width: 30px; height: 30px; border-radius: 50%; border: 0;
+      background: rgba(255,255,255,.92); color: #151A17;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+      display: grid; place-items: center; cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.4s var(--mdb-ease-spring);
+    }
+    .mdb-cert-close:hover { background: #ffffff; transform: rotate(90deg); }
+    .mdb-cert-close:active { transform: scale(0.86) rotate(90deg); }
+
+    /* mydbxui-kit Field, RangeCalendar & TimePanel */
+    .mdb-field {
+      position: relative; display: inline-flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
+      height: 38px; padding: 0 12px; border: 0; border-radius: 999px;
+      background: #F4F6F3; box-shadow: inset 0 0 0 1px rgba(21,26,23,.09);
+      color: #151A17; font-size: 11px; font-weight: 600; text-align: left; cursor: pointer;
+      transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s var(--mdb-ease-out);
+    }
+    .mdb-field:hover { background: #ECEFEB; }
+    .mdb-field[data-open="true"] { background: #ffffff; box-shadow: inset 0 0 0 1.5px #3D4FB8, 0 0 0 3px rgba(61,79,184,.16); }
+    .mdb-field__chev { margin-left: auto; transition: transform 0.3s var(--mdb-ease-spring); color: #5E6761; }
+    .mdb-field[data-open="true"] .mdb-field__chev { transform: rotate(180deg); }
+
+    .mdb-rcal__grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+    .mdb-rcal__cell { position: relative; display: grid; place-items: center; height: 32px; }
+    .mdb-rcal__cell[data-in]::before {
+      content: ""; position: absolute; inset: 2px 0; z-index: 0; background: rgba(61,79,184,.14);
+    }
+    .mdb-rcal__cell[data-start]::before { left: 50%; }
+    .mdb-rcal__cell[data-end]::before { right: 50%; }
+    .mdb-rcal__cell[data-start][data-end]::before { display: none; }
+    .mdb-rcal__cell[data-in]:nth-child(7n+1):not([data-start])::before { left: 2px; border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+    .mdb-rcal__cell[data-in]:nth-child(7n):not([data-end])::before { right: 2px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+    .mdb-rcal__day {
+      position: relative; z-index: 1; width: 30px; height: 30px; border: 0; border-radius: 50%;
+      background: transparent; color: #151A17; font-size: 11px; font-weight: 600; cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.15s, color 0.15s, transform 0.25s var(--mdb-ease-spring);
+    }
+    .mdb-rcal__day:hover:not([aria-selected="true"]) { background: rgba(21,26,23,.06); }
+    .mdb-rcal__day[aria-selected="true"] {
+      background: linear-gradient(180deg, #3D4FB8, #2F3E9A); color: #ffffff;
+      box-shadow: 0 6px 14px -5px rgba(61,79,184,.45);
+      animation: mdb-rcal-pick 0.38s var(--mdb-ease-spring);
+    }
+    @keyframes mdb-rcal-pick { 0% { transform: scale(0.78); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    .mdb-tpanel__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .mdb-tpanel__slot {
+      height: 30px; border: 0; border-radius: 999px; background: #F4F6F3; color: #151A17;
+      font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(21,26,23,.07);
+      animation: mdb-tpanel-slot 0.3s var(--mdb-ease-expo) backwards;
+      animation-delay: calc(var(--i, 0) * 14ms);
+      transition: transform 0.2s var(--mdb-ease-spring), background-color 0.15s;
+    }
+    .mdb-tpanel__slot:hover:not([aria-pressed="true"]) { transform: translateY(-1px); background: rgba(61,79,184,.10); }
+    .mdb-tpanel__slot[aria-pressed="true"] {
+      background: linear-gradient(180deg, #3D4FB8, #2F3E9A); color: #ffffff;
+      box-shadow: 0 5px 12px -4px rgba(61,79,184,.42);
+    }
+    @keyframes mdb-tpanel-slot { from { opacity: 0; transform: scale(0.9); } }
+
+    /* mydbxui-kit Select Dropdown (.mdb-popup + .mdb-listbox + .mdb-option from popup.css & listbox.css) */
+    .mdb-select-wrap { position: relative; width: 100%; }
+    .mdb-select-popup {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60;
+      padding: 6px; border-radius: 16px; background: #ffffff;
+      box-shadow: 0 20px 44px -14px rgba(30,50,40,.30), 0 0 0 1px rgba(21,26,23,.08);
+      max-height: 210px; overflow-y: auto;
+      transform-origin: top center;
+      animation: mdb-popup-in 0.28s var(--mdb-ease-expo);
+    }
+    @keyframes mdb-popup-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+    .mdb-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; min-height: 34px; padding: 6px 10px; border: 0; border-radius: 10px;
+      background: transparent; color: #151A17; font-size: 11px; font-weight: 500;
+      text-align: left; cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+      animation: mdb-row-in 0.32s var(--mdb-ease-expo) backwards;
+      animation-delay: calc(var(--i, 0) * 24ms);
+    }
+    .mdb-option:hover { background: rgba(21,26,23,.05); }
+    .mdb-option[data-selected="true"] { background: #E8EBFA; color: #2F3E9A; font-weight: 600; }
+    .mdb-option__tick {
+      display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; flex: none;
+      background: linear-gradient(180deg, #3D4FB8, #2F3E9A); color: #ffffff;
+      animation: mdb-tick-in 0.36s var(--mdb-ease-spring);
+    }
+    @keyframes mdb-row-in { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes mdb-tick-in { from { transform: scale(0.35); opacity: 0; } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Control Panel -->
+    <div class="lg:col-span-5 space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Android Compose Preview</span>
+            <h1 class="text-lg font-bold text-[var(--foreground)]">Professor360 Mobile</h1>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">minSdk 26 · M3</span>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Interactive preview mirroring the Kotlin + Jetpack Compose screens built in <code class="font-mono">d:\ZIMO\P360 APP</code>. Switch roles, tap bottom navigation tabs, or test UI states.
+        </p>
+
+        <!-- Role / Flow Selector -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-[var(--foreground)]">1. Select Flow / User Role</div>
+          <div id="roleButtons" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Screen / Sub-flow Quick Jump -->
+        <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+          <div class="text-xs font-semibold text-[var(--foreground)]">2. Quick Screen Jump</div>
+          <div id="subScreenButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- UI State Simulator -->
+        <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+          <div class="text-xs font-semibold text-[var(--foreground)]">3. UI State Overlay</div>
+          <div id="stateButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Design System & Spec Summary Card -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+        <div class="text-xs font-semibold text-[var(--foreground)]">Active Screen Details</div>
+        <div id="screenMeta" class="text-xs text-[var(--muted-foreground)] space-y-1"></div>
+      </div>
+    </div>
+
+    <!-- Right Android Device Frame -->
+    <div class="lg:col-span-7 flex justify-center">
+      <div class="w-[375px] h-[760px] rounded-[42px] bg-[#0f172a] p-3 shadow-2xl border-4 border-[#334155] flex flex-col">
+        <!-- Status Bar / Punch Hole -->
+        <div class="bg-[#f8fafc] rounded-t-[30px] px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[#0f172a] text-[11px] font-semibold">
+          <span>06:05</span>
+          <div class="w-4 h-4 rounded-full bg-[#0f172a]"></div>
+          <div class="flex items-center gap-1.5">
+            <span>5G</span>
+            <span>92%</span>
+          </div>
+        </div>
+
+        <!-- Screen Content Wrapper -->
+        <div class="relative flex-1 min-h-0 flex flex-col">
+          <div id="phoneBody" class="flex-1 bg-[#f8fafc] text-[#0f172a] overflow-y-auto phone-scroll relative"></div>
+          <div id="phoneModal" class="hidden"></div>
+        </div>
+
+        <!-- Bottom Navigation (when authenticated) -->
+        <div id="phoneBottomNav" class="bg-white border-t border-[#e2e8f0] px-2 py-1.5 flex items-center justify-around"></div>
+
+        <!-- Android Gesture Bar -->
+        <div class="bg-white rounded-b-[30px] py-2 flex justify-center">
+          <div class="w-28 h-1 rounded-full bg-[#94a3b8]"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROLES = [
+      { id: 'AUTH', label: 'Auth & Common', desc: 'Splash, Institution Search, Login, Super Admin Login, Forgot Password' },
+      { id: 'FACULTY', label: 'Faculty', desc: 'Home, 16-Category Add Activity, File/Camera Evidence, Timeline' },
+      { id: 'INCHARGE', label: 'Dept. In-charge', desc: '1st-level Departmental Verification, Evidence Review, Correction Requests' },
+      { id: 'HOD', label: 'HOD', desc: 'Department Approvals, Dept Faculty List, Dept Reports' },
+      { id: 'IQAC', label: 'IQAC Coord.', desc: 'Final Verification, User Creation (Dept Dropdown), Institutional Reports' },
+      { id: 'MANAGEMENT', label: 'Management', desc: '3-Stage Onboarding (Plan → 1-Time IQAC Setup → Overview & Billing)' },
+      { id: 'SUPER_ADMIN', label: 'Super Admin', desc: 'Platform KPIs, 4-Step Onboarding, Subscriptions (Zero Academic Data)' }
+    ];
+
+    const UI_STATES = ['DEFAULT', 'LOADING', 'EMPTY', 'OFFLINE', 'ERROR', 'SESSION_EXPIRED', 'ACCESS_DENIED'];
+
+    let state = {
+      role: 'FACULTY',
+      tab: 'home',
+      subScreen: null,
+      uiState: 'DEFAULT',
+      searchQuery: '',
+      mgmtStage: 3, // 1=Plan, 2=IQAC setup, 3=Dashboard
+      regStep: 1,
+      activityCategory: 'FDP',
+      hasFile: true,
+      collegeSearch: '',
+      selectedCollegeCode: null,
+      saBillingTab: 'subs',
+      mgmtBillingTab: 'sub',
+      activityFilter: 'ALL',
+      activitySearch: '',
+      verifyFilter: 'PENDING',
+      verifySearch: '',
+      deptChecks: { cse: true, it: true, ece: true, mech: false },
+      onlineMode: true,
+      certPreview: null,
+      pickerOpen: false,
+      pickerView: 'dates', // 'dates' | 'time'
+      pickerMonth: 10, // 0-indexed: 10 = Nov 2026, 11 = Dec 2026
+      pickerYear: 2026,
+      rangeStart: '2026-11-12',
+      rangeEnd: '2026-11-16',
+      rangePicking: null,
+      startTime: '09:00',
+      endTime: '16:30',
+      timeTarget: 'start', // 'start' | 'end'
+      timeTab: 'quick', // 'quick' | 'exact'
+      timePeriod: 'morning',
+      openSelect: null,
+      userRoleSel: 'Faculty Member',
+      userDeptSel: 'Artificial intelligence (25AI55)',
+      instTypeSel: 'Engineering College',
+      repYearSel: 'AY 2026-27',
+      repCatSel: 'All Categories',
+      mgmtYearSel: 'AY 2026-27',
+      mgmtDeptSel: 'All Departments',
+      actTitle: '5-Day National FDP on Outcome-Based Education',
+      actFileName: 'FDP_Certificate_2026.pdf',
+      actFileSize: '420 KB',
+      selectedVerifyId: 'ver-1',
+      verifyRemark: '',
+      toastMsg: '',
+      darkMode: false,
+      tutorialRole: 'FACULTY',
+      tutorialStep: 0,
+      seenTutorials: { AUTH: true },
+      pdfReport: null,
+      profileEditing: false,
+      notifPush: true,
+      notifEmail: true,
+      profile: {
+        name: 'Dr. Priya Sundaram',
+        email: 'priya@irce.edu.in',
+        empId: 'FAC-2041',
+        dept: 'Artificial Intelligence',
+        phone: '+91 98401 22310',
+        qualification: 'Ph.D. (AI & ML)',
+        bio: 'Associate Professor focusing on Edge ML & NBA/NAAC OBE workflows.',
+        avatarUrl: ''
+      },
+      pwForm: { current: '', next: '', confirm: '', error: '' },
+      showAddFaculty: false,
+      newFaculty: { name: '', email: '', empId: '', desig: 'Assistant Professor', password: '' },
+      facPwError: '',
+      deptFaculty: [
+        { id: 'fac-1', name: 'Prof. Karthik R', desig: 'Assistant Professor', email: 'karthik.ai@irce.edu.in', empId: 'FAC-2019', acts: 9, status: 'ACTIVE' },
+        { id: 'fac-2', name: 'Dr. Priya Sundaram', desig: 'Associate Professor', email: 'priya@irce.edu.in', empId: 'FAC-2041', acts: 14, status: 'ACTIVE' },
+        { id: 'fac-3', name: 'Prof. Vignesh M', desig: 'Assistant Professor', email: 'vignesh.m@irce.edu.in', empId: 'FAC-2058', acts: 6, status: 'CORRECTION' }
+      ],
+      reportsHistory: [
+        { id: 'rep-1', title: 'IQAC Annual AQAR Summary', meta: 'PDF · AY 2026-27 · Generated 2026-11-28', status: 'READY' }
+      ],
+      newInst: {
+        name: 'St. Xavier Engineering College',
+        code: 'SXEC-409',
+        email: 'office@sxec.edu.in',
+        stateName: 'Tamil Nadu',
+        city: 'Chennai',
+        rep: 'Mr. Rajesh Kumar',
+        repEmail: 'principal@sxec.edu.in'
+      },
+      colleges: [
+        { code: '4221', name: 'IRC college of engineering', city: 'Villupuram · Tamilnadu', status: 'ACTIVE', depts: 6, plan: 'Institutional Pro', acc: 'NBA' },
+        { code: '4108', name: 'St. Xavier Arts & Science College', city: 'Tirunelveli · Tamilnadu', status: 'ACTIVE', depts: 9, plan: 'Enterprise Campus', acc: 'NAAC' },
+        { code: '3892', name: 'Bharath Polytechnic College', city: 'Coimbatore · Tamilnadu', status: 'PENDING_INCHARGE', depts: 5, plan: 'Starter Annual', acc: 'AICTE' }
+      ],
+      activities: [
+        { id: 'act-1', title: 'IEEE Conference Paper on Edge ML', meta: 'CONFERENCE · Anna University · 2026-10-18', cat: 'PENDING', status: 'PENDING_HOD', cert: 'IEEE_Edge_ML_Paper.pdf', action: "openSub('ACTIVITY_TIMELINE')" },
+        { id: 'act-2', title: '5-Day FDP on Cloud Native AI', meta: 'FDP · NIT Trichy · 2026-09-22', cat: 'CORRECTION', status: 'CORRECTION', cert: 'Cloud_AI_FDP.pdf', note: 'Comment: Please upload signed completion certificate.', action: "openSub('ADD_ACTIVITY')" },
+        { id: 'act-3', title: 'Journal Paper: NAAC Data Automation', meta: 'PUBLICATION · Scopus Indexed · 2026-08-05', cat: 'APPROVED', status: 'APPROVED', cert: 'NAAC_Journal_2026.pdf', action: "openSub('ACTIVITY_TIMELINE')" },
+        { id: 'act-4', title: 'Patent: Smart Attendance IoT', meta: 'PATENT · Indian Patent Office · 2026-07-14', cat: 'APPROVED', status: 'APPROVED', cert: 'Patent_Grant_IoT.pdf', action: "openSub('ACTIVITY_TIMELINE')" }
+      ],
+      verifyRows: [
+        { id: 'ver-1', title: 'NPTEL Cloud Computing', fac: 'Prof. Karthik R · AI & DS', status: 'PENDING', badgeKey: 'PENDING_HOD', cert: 'NPTEL_Elite_Cert.pdf', remark: '' },
+        { id: 'ver-2', title: 'Patent: Smart Attendance IoT', fac: 'Dr. Priya Sundaram · AI & DS', status: 'APPROVED', badgeKey: 'APPROVED', cert: 'Patent_Grant_IoT.pdf', remark: 'Verified by HOD' },
+        { id: 'ver-3', title: 'FDP on Deep Learning', fac: 'Prof. Vignesh M · AI & DS', status: 'CORRECTION', badgeKey: 'CORRECTION', cert: 'FDP_DeepLearning.pdf', remark: 'Signature missing on page 1.' }
+      ],
+      selectedInst: { name: 'IRC college of engineering', code: '4221', city: 'Villupuram', state: 'Tamilnadu', acc: 'NBA' }
+    };
+
+    function showToast(msg) {
+      state.toastMsg = msg;
+      if (typeof setTimeout !== 'undefined') {
+        clearTimeout(state._toastTimer);
+        state._toastTimer = setTimeout(() => { state.toastMsg = ''; render(); }, 2800);
+      }
+    }
+    function setNewFacDesig(v) { state.newFaculty.desig = v; }
+    function checkStrongPassword(pw) {
+      const s = pw || '';
+      const checks = {
+        len8: s.length >= 8,
+        upper: /[A-Z]/.test(s),
+        lower: /[a-z]/.test(s),
+        num: /[0-9]/.test(s),
+        sym: /[^A-Za-z0-9]/.test(s)
+      };
+      const missing = [];
+      if (!checks.len8) missing.push('min 8 characters');
+      if (!checks.upper) missing.push('1 uppercase (A-Z)');
+      if (!checks.lower) missing.push('1 lowercase (a-z)');
+      if (!checks.num) missing.push('1 number (0-9)');
+      if (!checks.sym) missing.push('1 special symbol (!@#$...)');
+      return { ok: missing.length === 0, checks, msg: missing.length ? 'Password needs ' + missing.join(', ') : '' };
+    }
+    function pwRulesBadges(pw) {
+      const { checks } = checkStrongPassword(pw);
+      const items = [
+        ['8+ chars', checks.len8],
+        ['A-Z upper', checks.upper],
+        ['a-z lower', checks.lower],
+        ['0-9 num', checks.num],
+        ['!@# symbol', checks.sym]
+      ];
+      return `<div class="flex flex-wrap gap-1 mt-1.5">${items.map(([l, ok]) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${ok ? 'bg-[#E3F1E9] text-[#267553] border-[#B7DFC8]' : 'bg-[#F4F6F3] text-[#5E6761] border-black/10'}">${ok ? '✓' : '○'} ${l}</span>`).join('')}</div>`;
+    }
+    function saveProfileChanges() {
+      if (!state.profile.name.trim()) { showToast('Name cannot be empty'); render(); return; }
+      state.profileEditing = false;
+      showToast('Profile details updated');
+      render();
+    }
+    function handleProfilePhotoUpload(inp) {
+      const f = inp?.files?.[0];
+      if (!f) return;
+      const finish = (url) => {
+        state.profile.avatarUrl = url;
+        showToast('Profile picture updated');
+        render();
+      };
+      if (typeof FileReader !== 'undefined') {
+        const reader = new FileReader();
+        reader.onload = () => finish(String(reader.result || ''));
+        reader.readAsDataURL(f);
+      } else {
+        finish('demo://' + f.name);
+      }
+    }
+    function clearProfilePhoto() {
+      state.profile.avatarUrl = '';
+      showToast('Profile picture removed');
+      render();
+    }
+    function submitChangePassword() {
+      const f = state.pwForm;
+      if (!f.current.trim()) { f.error = 'Enter your current password.'; render(); return; }
+      const chk = checkStrongPassword(f.next);
+      if (!chk.ok) { f.error = chk.msg; render(); return; }
+      if (f.next !== f.confirm) { f.error = 'New password and confirm password do not match.'; render(); return; }
+      state.pwForm = { current: '', next: '', confirm: '', error: '' };
+      state.subScreen = null;
+      showToast('Password updated securely');
+      render();
+    }
+    function addDeptFaculty() {
+      const nf = state.newFaculty;
+      if (!nf.name.trim() || !nf.email.trim() || !nf.empId.trim()) {
+        state.facPwError = 'Full Name, Employee ID, and Official Email are required.';
+        render(); return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nf.email.trim())) {
+        state.facPwError = 'Enter a valid official email address.';
+        render(); return;
+      }
+      const chk = checkStrongPassword(nf.password);
+      if (!chk.ok) {
+        state.facPwError = chk.msg;
+        render(); return;
+      }
+      state.deptFaculty.unshift({
+        id: 'fac-' + Date.now(),
+        name: nf.name.trim(),
+        desig: nf.desig || 'Assistant Professor',
+        email: nf.email.trim(),
+        empId: nf.empId.trim(),
+        acts: 0,
+        status: 'ACTIVE'
+      });
+      state.facPwError = '';
+      state.newFaculty = { name: '', email: '', empId: '', desig: 'Assistant Professor', password: '' };
+      state.showAddFaculty = false;
+      showToast('Added faculty: ' + state.deptFaculty[0].name);
+      render();
+    }
+    function handleRealFileSelect(inputEl) {
+      const f = inputEl?.files?.[0];
+      if (!f) return;
+      state.actFileName = f.name;
+      state.actFileSize = Math.max(1, Math.round(f.size / 1024)) + ' KB';
+      state.hasFile = true;
+      showToast('Attached ' + f.name);
+      render();
+    }
+    function attachSampleCert(fileName, sizeLabel) {
+      state.actFileName = fileName;
+      state.actFileSize = sizeLabel;
+      state.hasFile = true;
+      showToast('Attached ' + fileName);
+      render();
+    }
+    function submitFacultyActivity() {
+      const title = (state.actTitle || '').trim();
+      if (!title) {
+        showToast('Activity title is required');
+        render(); return;
+      }
+      const id = 'act-' + Date.now();
+      const newAct = {
+        id,
+        title,
+        meta: `${state.activityCategory} · ${state.rangeStart} (${fmtTime12(state.startTime)}–${fmtTime12(state.endTime)})`,
+        cat: 'PENDING',
+        status: 'PENDING_HOD',
+        cert: state.hasFile ? state.actFileName : 'No certificate attached',
+        action: "openSub('ACTIVITY_TIMELINE')"
+      };
+      state.activities.unshift(newAct);
+      state.verifyRows.unshift({
+        id: 'ver-' + Date.now(),
+        title,
+        fac: 'Dr. Priya Sundaram · AI & DS',
+        status: 'PENDING',
+        badgeKey: 'PENDING_HOD',
+        cert: newAct.cert,
+        remark: ''
+      });
+      state.subScreen = null;
+      state.tab = 'activities';
+      state.activityFilter = 'ALL';
+      showToast('Activity & certificate submitted!');
+      render();
+    }
+    function openVerifyItem(id) {
+      state.selectedVerifyId = id;
+      state.verifyRemark = '';
+      openSub('VERIFICATION_DETAIL');
+    }
+    function decideVerify(decision) {
+      const row = state.verifyRows.find(r => r.id === state.selectedVerifyId) || state.verifyRows[0];
+      if (row) {
+        row.status = decision;
+        row.badgeKey = decision === 'APPROVED' ? 'APPROVED' : 'CORRECTION';
+        if (decision === 'CORRECTION') {
+          row.remark = (state.verifyRemark || 'Please re-upload signed certificate.').trim();
+        }
+        const matchAct = state.activities.find(a => a.title === row.title);
+        if (matchAct) {
+          matchAct.cat = decision;
+          matchAct.status = row.badgeKey;
+          if (decision === 'CORRECTION') matchAct.note = 'Comment: ' + row.remark;
+          else delete matchAct.note;
+        }
+      }
+      state.subScreen = null;
+      state.tab = 'verify';
+      state.verifyFilter = decision;
+      showToast(decision === 'APPROVED' ? `Approved by ${state.role}!` : 'Correction requested!');
+      render();
+    }
+    function completeOnboarding() {
+      const code = (state.newInst.code || 'NEW-101').trim();
+      const name = (state.newInst.name || 'New Higher Ed Institution').trim();
+      const deptCount = Object.values(state.deptChecks).filter(Boolean).length || 1;
+      const exists = state.colleges.some(c => c.code.toLowerCase() === code.toLowerCase());
+      const entry = {
+        code: exists ? `${code}-${state.colleges.length + 1}` : code,
+        name,
+        city: `${state.newInst.city || 'Chennai'} · ${state.newInst.stateName || 'Tamil Nadu'}`,
+        status: 'ACTIVE',
+        depts: deptCount,
+        plan: 'Starter Annual',
+        acc: state.instTypeSel
+      };
+      state.colleges.unshift(entry);
+      state.selectedCollegeCode = entry.code;
+      state.regStep = 1;
+      state.subScreen = null;
+      state.tab = 'colleges';
+      showToast(`${name} added to Colleges!`);
+      render();
+    }
+
+    function toggleKitSelect(id, inModal = false) {
+      state.openSelect = (state.openSelect === id) ? null : id;
+      if (inModal) renderModal(); else render();
+    }
+    function pickKitSelect(id, valJson, actionJs, inModal = false) {
+      state.openSelect = null;
+      const val = JSON.parse(decodeURIComponent(valJson));
+      if (typeof actionJs === 'function') actionJs(val);
+      if (inModal) renderModal(); else render();
+    }
+    function kitSelect(id, selectedVal, opts, stateProp, customAction = null, inModal = false) {
+      const items = opts.map(o => Array.isArray(o) ? o : [o, o]);
+      const chosen = items.find(([v]) => String(v) === String(selectedVal)) || items[0];
+      const open = state.openSelect === id;
+      const chevSvg = `<svg class="mdb-field__chev w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+      const tickSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+      return `
+        <div class="mdb-select-wrap" onclick="event.stopPropagation()">
+          <button type="button" onclick="toggleKitSelect('${id}', ${inModal})" data-open="${open}" class="mdb-field">
+            <span class="truncate flex-1">${chosen ? chosen[1] : 'Select...'}</span>
+            ${chevSvg}
+          </button>
+          ${open ? `
+            <div class="mdb-select-popup phone-scroll">
+              ${items.map(([v, l], idx) => {
+                const on = String(v) === String(selectedVal);
+                const handler = customAction
+                  ? `${customAction}(${JSON.stringify(v)});state.openSelect=null;${inModal?'renderModal()':'render()'}`
+                  : `state.${stateProp}=${JSON.stringify(v)};state.openSelect=null;${inModal?'renderModal()':'render()'}`;
+                return `
+                  <button type="button" style="--i:${Math.min(idx, 8)}" data-selected="${on}" onclick='${handler}' class="mdb-option">
+                    <span class="truncate">${l}</span>
+                    ${on ? `<span class="mdb-option__tick">${tickSvg}</span>` : ''}
+                  </button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>`;
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('click', () => {
+        if (state.openSelect) {
+          state.openSelect = null;
+          if (state.pickerOpen) renderModal(); else render();
+        }
+      });
+    }
+
+    function fmtDayLabel(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${months[(m - 1) % 12]} ${d}, ${y}`;
+    }
+    function fmtTime12(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${ap}`;
+    }
+    function openSchedulePicker(view = 'dates', target = 'start') {
+      state.certPreview = null;
+      state.pickerOpen = true;
+      state.pickerView = view;
+      state.timeTarget = target;
+      renderModal();
+    }
+    function closeSchedulePicker() {
+      state.pickerOpen = false;
+      renderModal();
+      render();
+    }
+    function pickCalDay(iso) {
+      if (!state.rangePicking) {
+        state.rangePicking = iso;
+        state.rangeStart = iso;
+        state.rangeEnd = iso;
+      } else {
+        if (iso < state.rangePicking) { state.rangeStart = iso; state.rangeEnd = state.rangePicking; }
+        else { state.rangeStart = state.rangePicking; state.rangeEnd = iso; }
+        state.rangePicking = null;
+      }
+      renderModal();
+    }
+    function applyRangePreset(days) {
+      const [y, m, d] = state.rangeStart.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days - 1);
+      state.rangeEnd = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      state.rangePicking = null;
+      renderModal();
+    }
+    function shiftPickerMonth(delta) {
+      let m = state.pickerMonth + delta, y = state.pickerYear;
+      if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+      state.pickerMonth = m; state.pickerYear = y;
+      renderModal();
+    }
+    function pickSlotTime(hhmm) {
+      if (state.timeTarget === 'start') state.startTime = hhmm;
+      else state.endTime = hhmm;
+      renderModal();
+    }
+
+    function openPdfReport(title = null, year = null, scope = null) {
+      state.pickerOpen = false;
+      state.certPreview = null;
+      const repYear = year || (state.role === 'MANAGEMENT' ? state.mgmtYearSel : state.repYearSel);
+      const repScope = scope || (state.role === 'MANAGEMENT' ? state.mgmtDeptSel : state.repCatSel);
+      const repTitle = title || `${state.role === 'HOD' ? 'HOD Department' : state.role === 'MANAGEMENT' ? 'Institutional' : state.role} Activity Report`;
+      if (!title) {
+        state.reportsHistory.unshift({
+          id: 'rep-' + Date.now(),
+          title: `${repTitle} (${repScope})`,
+          meta: `PDF · ${repYear} · Just now`,
+          status: 'READY'
+        });
+      }
+      state.pdfReport = { title: repTitle, year: repYear, scope: repScope };
+      render();
+    }
+    function closePdfReport() {
+      state.pdfReport = null;
+      renderModal();
+    }
+    function buildPdfDocumentHtml(r) {
+      const rows = state.verifyRows;
+      const pend = rows.filter(x => x.status === 'PENDING').length;
+      const app = rows.filter(x => x.status === 'APPROVED').length;
+      const corr = rows.filter(x => x.status === 'CORRECTION').length;
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${r.title}</title>
+        <style>@page{size:A4;margin:16mm;}body{font-family:system-ui,-apple-system,sans-serif;color:#151A17;margin:0;padding:24px;}
+        .hdr{background:#3D4FB8;color:#fff;padding:16px 20px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;}
+        .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;}
+        .kpi{border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;}
+        table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin-top:8px;}
+        th{background:#F4F6F3;text-align:left;padding:8px 10px;border-bottom:2px solid #cbd5e1;color:#475569;font-size:11px;text-transform:uppercase;}
+        td{padding:9px 10px;border-bottom:1px solid #e2e8f0;word-wrap:break-word;}
+        tr:nth-child(even) td{background:#F9FBF8;}</style></head><body>
+        <div class="hdr"><div><div style="font-size:11px;opacity:.85">PROFESSOR360 OFFICIAL REPORT</div><div style="font-size:18px;font-weight:700">${r.title}</div></div><div style="text-align:right;font-size:12px"><div>${state.selectedInst.name}</div><div>${r.year} · ${r.scope}</div></div></div>
+        <div class="kpis"><div class="kpi"><div style="font-size:18px;font-weight:700">${rows.length}</div><div style="font-size:11px;color:#5E6761">Total Records</div></div><div class="kpi"><div style="font-size:18px;font-weight:700;color:#267553">${app}</div><div style="font-size:11px;color:#5E6761">Approved</div></div><div class="kpi"><div style="font-size:18px;font-weight:700;color:#8A5A00">${pend}</div><div style="font-size:11px;color:#5E6761">Pending</div></div><div class="kpi"><div style="font-size:18px;font-weight:700;color:#B83235">${corr}</div><div style="font-size:11px;color:#5E6761">Corrections</div></div></div>
+        <table><thead><tr><th style="width:45%">Activity &amp; Certificate</th><th style="width:33%">Faculty</th><th style="width:22%;text-align:right">Status</th></tr></thead><tbody>
+        ${rows.map(x => `<tr><td><b>${x.title}</b><div style="color:#5E6761;font-size:11px">${x.cert}</div></td><td>${x.fac}</td><td style="text-align:right;font-weight:700">${x.status}</td></tr>`).join('')}
+        </tbody></table>
+        <div style="margin-top:24px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:11px;color:#5E6761"><span>Verified by: ${state.role}</span><span>NAAC / NBA Documentation Ready · 2026-12-03</span></div>
+        </body></html>`;
+    }
+    function printOrSavePdf() {
+      if (!state.pdfReport || typeof window === 'undefined') return;
+      const html = buildPdfDocumentHtml(state.pdfReport);
+      try {
+        const w = window.open('', '_blank', 'width=820,height=920');
+        if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 250); showToast('PDF print dialog opened'); return; }
+      } catch (_) {}
+      try {
+        const blob = new Blob([html], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Professor360_HOD_Report.html';
+        a.click();
+      } catch (_) {}
+      showToast('Formatted report ready!');
+    }
+    function renderPdfModalBody(r) {
+      const rows = state.verifyRows;
+      const pend = rows.filter(x => x.status === 'PENDING').length;
+      const app = rows.filter(x => x.status === 'APPROVED').length;
+      const corr = rows.filter(x => x.status === 'CORRECTION').length;
+      return `
+        <div class="mdb-cert-dialog p-0 overflow-hidden" onclick="event.stopPropagation()">
+          <button type="button" onclick="closePdfReport()" class="mdb-cert-close" aria-label="Close PDF report preview">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <div class="bg-[#3D4FB8] text-white px-4 py-3 pr-10">
+            <div class="text-[9px] uppercase tracking-widest opacity-80">Professor360 · Official PDF Report</div>
+            <div class="text-xs font-bold truncate mt-0.5">${r.title}</div>
+            <div class="text-[10px] opacity-90 truncate">${state.selectedInst.name} · ${r.year} · ${r.scope}</div>
+          </div>
+          <div class="p-3.5 space-y-3 bg-white text-[10px]">
+            <div class="grid grid-cols-4 gap-1.5 text-center">
+              <div class="bg-[#F4F6F3] rounded-xl py-1.5 px-1"><div class="text-xs font-extrabold text-[#151A17] tabular-nums">${rows.length}</div><div class="text-[9px] text-[#5E6761]">Total</div></div>
+              <div class="bg-[#E3F1E9] rounded-xl py-1.5 px-1"><div class="text-xs font-extrabold text-[#267553] tabular-nums">${app}</div><div class="text-[9px] text-[#267553]">Approved</div></div>
+              <div class="bg-[#FBF0D6] rounded-xl py-1.5 px-1"><div class="text-xs font-extrabold text-[#8A5A00] tabular-nums">${pend}</div><div class="text-[9px] text-[#8A5A00]">Pending</div></div>
+              <div class="bg-[#FBE4E3] rounded-xl py-1.5 px-1"><div class="text-xs font-extrabold text-[#B83235] tabular-nums">${corr}</div><div class="text-[9px] text-[#B83235]">Corr.</div></div>
+            </div>
+            <div class="border border-black/10 rounded-xl overflow-hidden">
+              <table class="w-full border-collapse table-fixed text-left">
+                <thead>
+                  <tr class="bg-[#F4F6F3] text-[#5E6761] text-[9px] uppercase border-b border-black/10">
+                    <th class="py-1.5 px-2 w-[48%]">Activity</th>
+                    <th class="py-1.5 px-1.5 w-[28%]">Faculty</th>
+                    <th class="py-1.5 px-2 w-[24%] text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-black/5">
+                  ${rows.map((x, idx) => `
+                    <tr class="${idx % 2 === 1 ? 'bg-[#F9FBF8]' : 'bg-white'}">
+                      <td class="py-1.5 px-2 align-top"><div class="font-semibold text-[#151A17] truncate">${x.title}</div><div class="text-[8px] text-[#5E6761] truncate">${x.cert}</div></td>
+                      <td class="py-1.5 px-1.5 align-top text-[#475569] truncate">${x.fac.split('·')[0].trim()}</td>
+                      <td class="py-1.5 px-2 align-top text-right font-bold ${x.status==='APPROVED'?'text-[#267553]':x.status==='CORRECTION'?'text-[#B83235]':'text-[#8A5A00]'}">${x.status}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="pt-1.5 border-t border-black/10 flex items-center justify-between gap-2">
+              <div class="text-[9px] text-[#5E6761]">Verified: <b class="text-[#151A17]">${state.role}</b> · NAAC Ready</div>
+              ${kitBtn('Download / Print PDF', 'printOrSavePdf()', 'primary', 'px-3.5 shrink-0')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function openCertPreview(fileName = 'FDP_Certificate_2026.pdf', subtitle = '5-Day National FDP on Outcome-Based Education') {
+      state.pickerOpen = false;
+      state.pdfReport = null;
+      state.certPreview = { fileName, subtitle };
+      renderModal();
+    }
+    function closeCertPreview() {
+      state.certPreview = null;
+      renderModal();
+    }
+    function renderPickerBody() {
+      const topTabs = `
+        <div class="mdb-seg" data-jelly-group="pickerTabs">
+          <span class="mdb-seg__pill" data-highlight></span>
+          <button type="button" aria-selected="${state.pickerView==='dates'}" onclick="captureJelly();state.pickerView='dates';renderModal();playJelly()">Dates (Start / End)</button>
+          <button type="button" aria-selected="${state.pickerView==='time'}" onclick="captureJelly();state.pickerView='time';renderModal();playJelly()">Scheduled Time</button>
+        </div>`;
+
+      let inner = '';
+      if (state.pickerView === 'dates') {
+        const monthsFull = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        const firstDay = new Date(state.pickerYear, state.pickerMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0..Sun=6
+        const daysInMonth = new Date(state.pickerYear, state.pickerMonth + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < startOffset; i++) cells.push(`<div class="mdb-rcal__cell"></div>`);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${state.pickerYear}-${String(state.pickerMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const isStart = iso === state.rangeStart;
+          const isEnd = iso === state.rangeEnd;
+          const inRange = iso >= state.rangeStart && iso <= state.rangeEnd;
+          cells.push(`
+            <div class="mdb-rcal__cell" ${inRange?'data-in':''} ${isStart?'data-start':''} ${isEnd?'data-end':''}>
+              <button type="button" class="mdb-rcal__day" aria-selected="${isStart||isEnd}" onclick="pickCalDay('${iso}')">${d}</button>
+            </div>`);
+        }
+        inner = `
+          <div class="flex gap-1.5 overflow-x-auto pb-0.5 text-[10px]">
+            ${[[1,'1 Day'],[3,'3 Days'],[5,'5-Day FDP']].map(([n,lbl]) => `
+              <button type="button" onclick="applyRangePreset(${n})" class="px-2.5 py-1 rounded-full bg-[#F4F6F3] font-semibold text-[#151A17] hover:bg-[#E8EBFA]">${lbl}</button>
+            `).join('')}
+          </div>
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="shiftPickerMonth(-1)" class="w-7 h-7 rounded-full bg-[#F4F6F3] font-bold text-xs">‹</button>
+            <span class="text-xs font-bold text-[#151A17]">${monthsFull[state.pickerMonth]} ${state.pickerYear}</span>
+            <button type="button" onclick="shiftPickerMonth(1)" class="w-7 h-7 rounded-full bg-[#F4F6F3] font-bold text-xs">›</button>
+          </div>
+          <div class="mdb-rcal__grid text-center text-[9px] font-bold text-[#5E6761] uppercase">
+            ${['M','T','W','T','F','S','S'].map(w => `<div>${w}</div>`).join('')}
+          </div>
+          <div class="mdb-rcal__grid">${cells.join('')}</div>
+          <div class="text-[10px] text-[#5E6761] text-center">${state.rangePicking ? 'Tap second date for End Date...' : 'Tap a date to set Start → End range'}</div>`;
+      } else {
+        const curTime = state.timeTarget === 'start' ? state.startTime : state.endTime;
+        const periods = [
+          ['morning','Morning',6], ['afternoon','Afternoon',12], ['evening','Evening',18], ['night','Night',0]
+        ];
+        const activeP = periods.find(p => p[0] === state.timePeriod) || periods[0];
+        const slots = Array.from({ length: 12 }, (_, i) => {
+          const h = (activeP[2] + Math.floor(i / 2)) % 24;
+          const m = i % 2 ? 30 : 0;
+          return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+        });
+        const [curH, curM] = curTime.split(':').map(Number);
+        inner = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1 bg-[#F4F6F3] p-0.5 rounded-full text-[10px] font-semibold">
+              <button type="button" onclick="state.timeTarget='start';renderModal()" class="px-2.5 py-1 rounded-full ${state.timeTarget==='start'?'bg-[#3D4FB8] text-white':'text-[#5E6761]'}">Start ${fmtTime12(state.startTime)}</button>
+              <button type="button" onclick="state.timeTarget='end';renderModal()" class="px-2.5 py-1 rounded-full ${state.timeTarget==='end'?'bg-[#3D4FB8] text-white':'text-[#5E6761]'}">End ${fmtTime12(state.endTime)}</button>
+            </div>
+            <div class="flex gap-1 bg-[#F4F6F3] p-0.5 rounded-full text-[10px] font-semibold">
+              <button type="button" onclick="state.timeTab='quick';renderModal()" class="px-2 py-1 rounded-full ${state.timeTab==='quick'?'bg-[#151A17] text-white':'text-[#5E6761]'}">Quick</button>
+              <button type="button" onclick="state.timeTab='exact';renderModal()" class="px-2 py-1 rounded-full ${state.timeTab==='exact'?'bg-[#151A17] text-white':'text-[#5E6761]'}">Exact</button>
+            </div>
+          </div>
+          ${state.timeTab === 'quick' ? `
+            <div class="grid grid-cols-4 gap-1 text-[10px] font-semibold">
+              ${periods.map(([k,lbl]) => `
+                <button type="button" onclick="state.timePeriod='${k}';renderModal()" class="py-1 rounded-full ${state.timePeriod===k?'bg-[#E8EBFA] text-[#3D4FB8]':'text-[#5E6761]'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div class="mdb-tpanel__grid">
+              ${slots.map((s, idx) => `
+                <button type="button" style="--i:${idx}" aria-pressed="${curTime===s}" onclick="pickSlotTime('${s}')" class="mdb-tpanel__slot">${fmtTime12(s).replace(' ','')}</button>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <div class="text-[10px] text-[#5E6761] font-semibold mb-1">Hour</div>
+                ${kitSelect('tpHourSel', curH, Array.from({length:24},(_,h)=>[h, fmtTime12(String(h).padStart(2,'0')+':00').replace(':00','')]), '', `(function(h){pickSlotTime(String(h).padStart(2,'0')+':${String(curM).padStart(2,'0')}')})`, true)}
+              </div>
+              <div>
+                <div class="text-[10px] text-[#5E6761] font-semibold mb-1">Minute</div>
+                ${kitSelect('tpMinSel', curM, [0,5,10,15,20,25,30,35,40,45,50,55].map(m=>[m, ':'+String(m).padStart(2,'0')]), '', `(function(m){pickSlotTime('${String(curH).padStart(2,'0')}:'+String(m).padStart(2,'0'))})`, true)}
+              </div>
+            </div>
+          `}`;
+      }
+
+      return `
+        <div class="mdb-cert-dialog p-3.5 space-y-3" onclick="event.stopPropagation()">
+          <button type="button" onclick="closeSchedulePicker()" class="mdb-cert-close" aria-label="Close date and time picker">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <div class="pr-8">
+            <div class="text-xs font-bold text-[#071D3A]">Schedule Date &amp; Time</div>
+            <div class="text-[10px] text-[#5E6761]">mydbxui-kit DateRangePicker + TimePanel</div>
+          </div>
+          ${topTabs}
+          ${inner}
+          <div class="pt-2 border-t border-black/10 flex items-center justify-between gap-2 text-[10px]">
+            <span class="text-[#5E6761] tabular-nums truncate">${fmtDayLabel(state.rangeStart).replace(', 2026','')} ${fmtTime12(state.startTime)} → ${fmtDayLabel(state.rangeEnd).replace(', 2026','')} ${fmtTime12(state.endTime)}</span>
+            ${kitBtn('Done', 'closeSchedulePicker()', 'primary', 'px-4 shrink-0')}
+          </div>
+        </div>`;
+    }
+    function renderModal() {
+      const m = document.getElementById('phoneModal');
+      if (!m) return;
+      if (state.tutorialRole) {
+        m.className = 'mdb-cert-backdrop';
+        m.onclick = (e) => { if (e.target === m) dismissTutorial(); };
+        m.innerHTML = renderTutorialModalBody(state.tutorialRole, state.tutorialStep);
+        return;
+      }
+      if (state.pickerOpen) {
+        m.className = 'mdb-cert-backdrop';
+        m.onclick = (e) => { if (e.target === m) closeSchedulePicker(); };
+        m.innerHTML = renderPickerBody();
+        return;
+      }
+      if (state.pdfReport) {
+        m.className = 'mdb-cert-backdrop';
+        m.onclick = (e) => { if (e.target === m) closePdfReport(); };
+        m.innerHTML = renderPdfModalBody(state.pdfReport);
+        return;
+      }
+      if (!state.certPreview) { m.className = 'hidden'; m.innerHTML = ''; return; }
+      m.className = 'mdb-cert-backdrop';
+      m.onclick = (e) => { if (e.target === m) closeCertPreview(); };
+      m.innerHTML = `
+        <div class="mdb-cert-dialog" onclick="event.stopPropagation()">
+          <button type="button" onclick="closeCertPreview()" class="mdb-cert-close" aria-label="Close certificate preview">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <div class="bg-gradient-to-br from-[#F9FBF8] via-[#FFFFFF] to-[#EEF2FA] p-4 border-4 border-double border-[#3D4FB8]/30 rounded-[20px] text-center space-y-2.5">
+            <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#3D4FB8]">Certificate of Participation</div>
+            <div class="w-10 h-10 mx-auto rounded-full bg-[#E8EBFA] text-[#3D4FB8] grid place-items-center text-lg">🎓</div>
+            <div class="text-xs text-[#5E6761]">This certifies that</div>
+            <div class="text-sm font-extrabold text-[#071D3A]">Dr. Priya Sundaram</div>
+            <div class="text-[11px] text-[#475569] leading-relaxed">successfully completed <span class="font-semibold text-[#151A17]">${state.certPreview.subtitle}</span> organized under IQAC Quality Initiative.</div>
+            <div class="pt-2 border-t border-black/10 flex items-center justify-between text-[10px] text-[#5E6761]">
+              <span>📄 ${state.certPreview.fileName}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#E3F1E9] text-[#267553] font-bold">✓ Verified PDF</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const _jellyFrom = {};
+    function captureJelly() {
+      if (typeof document === 'undefined') return;
+      document.querySelectorAll('[data-jelly-group]').forEach(host => {
+        const key = host.getAttribute('data-jelly-group');
+        const active = host.querySelector('[aria-pressed="true"], [aria-selected="true"]');
+        if (key && active) {
+          _jellyFrom[key] = {
+            t: active.offsetTop, l: active.offsetLeft, w: active.offsetWidth, h: active.offsetHeight
+          };
+        }
+      });
+    }
+    function playJelly() {
+      if (typeof document === 'undefined') return;
+      document.querySelectorAll('[data-jelly-group]').forEach(host => {
+        const key = host.getAttribute('data-jelly-group');
+        const pill = host.querySelector(':scope > [data-highlight]');
+        const active = host.querySelector('[aria-pressed="true"], [aria-selected="true"]');
+        if (!pill || !active) return;
+        const W = host.clientWidth, H = host.clientHeight;
+        const to = { t: active.offsetTop, l: active.offsetLeft, w: active.offsetWidth, h: active.offsetHeight };
+        const ins = (b) => ({
+          top: `${b.t}px`, left: `${b.l}px`,
+          bottom: `${Math.max(0, H - b.t - b.h)}px`, right: `${Math.max(0, W - b.l - b.w)}px`
+        });
+        Object.assign(host.style, {});
+        host.style.setProperty('--_t', `${to.t}px`);
+        host.style.setProperty('--_l', `${to.l}px`);
+        host.style.setProperty('--_b', `${Math.max(0, H - to.t - to.h)}px`);
+        host.style.setProperty('--_r', `${Math.max(0, W - to.l - to.w)}px`);
+        host.setAttribute('data-placed', '');
+        const from = _jellyFrom[key];
+        if (from && typeof pill.animate === 'function' && (from.l !== to.l || from.t !== to.t || from.w !== to.w)) {
+          delete _jellyFrom[key];
+          const a = { x: from.l + from.w / 2, y: from.t + from.h / 2 };
+          const b = { x: to.l + to.w / 2, y: to.t + to.h / 2 };
+          const along = b.x - a.x;
+          const midX = (a.x + b.x) / 2;
+          const midY = (a.y + b.y) / 2;
+          const shape = (cx, cy, len, thick) => ({ t: cy - thick / 2, l: cx - len / 2, w: len, h: thick });
+          pill.animate([
+            { offset: 0, ...ins(from), easing: 'cubic-bezier(.5,0,.3,1)' },
+            { offset: 0.45, ...ins(shape(midX, midY, to.w + Math.abs(along) * 0.45, to.h * 0.78)), easing: 'ease-out' },
+            { offset: 0.72, ...ins(shape(b.x, b.y, to.w * 0.84, to.h * 1.12)), easing: 'ease-in-out' },
+            { offset: 0.88, ...ins(shape(b.x, b.y, to.w * 1.05, to.h * 0.97)), easing: 'ease-in-out' },
+            { offset: 1, ...ins(to) }
+          ], { duration: 540 });
+        }
+      });
+    }
+    function spawnBtnRipple(btn, ev) {
+      if (!btn || !ev || typeof document === 'undefined') return;
+      const r = btn.getBoundingClientRect();
+      const d = Math.max(r.width, r.height) * 2.1;
+      const s = document.createElement('span');
+      s.className = 'mdb-btn__ripple';
+      s.style.width = s.style.height = `${d}px`;
+      s.style.left = `${ev.clientX - r.left - d / 2}px`;
+      s.style.top = `${ev.clientY - r.top - d / 2}px`;
+      btn.appendChild(s);
+      s.addEventListener('animationend', () => s.remove(), { once: true });
+    }
+    function jellyPick(actionJs) {
+      captureJelly();
+      return actionJs;
+    }
+    function toggleJellyCheck(boxEl, path) {
+      const cur = boxEl.getAttribute('data-checked') === 'true';
+      const next = !cur;
+      boxEl.setAttribute('data-checked', String(next));
+      if (path === 'onlineMode') state.onlineMode = next;
+      else if (path.startsWith('deptChecks.')) state.deptChecks[path.slice(11)] = next;
+    }
+    function toggleJellySwitch(swEl, key) {
+      const cur = swEl.getAttribute('data-checked') === 'true';
+      const next = !cur;
+      swEl.setAttribute('data-checked', String(next));
+      state[key] = next;
+    }
+    function setSearchField(id, field, val) {
+      state[field] = val;
+      render();
+      if (typeof document !== 'undefined') {
+        const el = document.getElementById(id);
+        if (el) { el.focus(); const len = val.length; try { el.setSelectionRange(len, len); } catch(_){} }
+      }
+    }
+    function kitSearch(id, field, placeholder) {
+      const v = state[field] || '';
+      return `
+        <div class="mdb-input" onclick="document.getElementById('${id}')?.focus()">
+          <svg class="w-4 h-4 text-[#5E6761] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="${id}" type="text" value="${v.replace(/"/g, '&quot;')}" oninput="setSearchField('${id}','${field}',this.value)" placeholder="${placeholder}" class="mdb-input__control" />
+          ${v ? `<button type="button" onclick="event.stopPropagation();setSearchField('${id}','${field}','')" class="mdb-input__clear" aria-label="Clear">✕</button>` : ''}
+        </div>`;
+    }
+    function kitChips(groupId, activeVal, items, stateProp) {
+      return `
+        <div class="mdb-chips" data-jelly-group="${groupId}">
+          <span class="mdb-chips__pill" data-highlight></span>
+          ${items.map(it => {
+            const on = activeVal === it.val;
+            return `<button type="button" aria-pressed="${on}" onclick="captureJelly();state.${stateProp}='${it.val}';render()" class="mdb-chip">
+              ${it.dot ? `<span class="mdb-chip__dot" style="background:${it.dot}"></span>` : ''}
+              <span>${it.label}</span>
+              ${it.count !== undefined ? `<span class="mdb-chip__count">${it.count}</span>` : ''}
+            </button>`;
+          }).join('')}
+        </div>`;
+    }
+    function kitSeg(groupId, activeVal, items, stateProp) {
+      return `
+        <div class="mdb-seg" data-jelly-group="${groupId}">
+          <span class="mdb-seg__pill" data-highlight></span>
+          ${items.map(([val, lbl]) => `
+            <button type="button" aria-selected="${activeVal === val}" onclick="captureJelly();state.${stateProp}='${val}';render()">${lbl}</button>
+          `).join('')}
+        </div>`;
+    }
+    function kitBtn(label, onclickJs, variant = 'primary', extraCls = 'w-full') {
+      return `<button type="button" onpointerdown="spawnBtnRipple(this,event)" onclick="${onclickJs}" class="mdb-btn mdb-btn-${variant} ${extraCls}">${label}</button>`;
+    }
+    function jellySwitch(id, checked, onclickJs) {
+      return `<div id="${id}" role="switch" aria-checked="${checked}" class="mdb-jelly-switch" data-checked="${checked}" onclick='${onclickJs}'><div class="mdb-jelly-thumb"></div></div>`;
+    }
+    function kitJellyCheck(checked, label, path) {
+      return `
+        <label class="mdb-choice flex items-center gap-2.5 cursor-pointer select-none py-1" onclick="event.preventDefault();toggleJellyCheck(this.querySelector('.mdb-jelly-check'),'${path}')">
+          <span class="mdb-jelly-check" data-checked="${checked}">
+            <svg viewBox="0 0 16 16" fill="none" class="w-3.5 h-3.5 overflow-visible"><path class="mdb-jelly-tick" d="M3.5 8.5l3 3 6-7" pathLength="1"/></svg>
+          </span>
+          <span class="text-xs font-medium text-[#151A17]">${label}</span>
+        </label>`;
+    }
+
+    const STATUS_STYLES = {
+      APPROVED: { bg: '#ecfdf5', fg: '#059669', bd: '#a7f3d0', icon: '✓', label: 'IQAC Verified' },
+      PENDING_INCHARGE: { bg: '#fffbeb', fg: '#d97706', bd: '#fde68a', icon: '◷', label: 'Pending In-charge' },
+      PENDING_HOD: { bg: '#f5f3ff', fg: '#7c3aed', bd: '#ddd6fe', icon: '⧗', label: 'Pending HOD' },
+      PENDING_IQAC: { bg: '#fff7ed', fg: '#ea580c', bd: '#fed7aa', icon: '⚑', label: 'Pending IQAC' },
+      CORRECTION: { bg: '#fff1f2', fg: '#e11d48', bd: '#fecdd3', icon: '!', label: 'Correction Required' },
+      DRAFT: { bg: '#f1f5f9', fg: '#475569', bd: '#e2e8f0', icon: '✎', label: 'Draft' },
+      ACTIVE: { bg: '#ecfdf5', fg: '#059669', bd: '#a7f3d0', icon: '●', label: 'Active' }
+    };
+
+    function badge(key) {
+      const s = STATUS_STYLES[key] || STATUS_STYLES.DRAFT;
+      return `<span style="background:${s.bg};color:${s.fg};border:1px solid ${s.bd}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap">${s.icon} ${s.label}</span>`;
+    }
+
+    const ROLE_TUTORIALS = {
+      HOD: [
+        ['Department Dashboard', 'Monitor department KPIs, pending reviews, approved totals, and corrections in real time.'],
+        ['Verification Queue', 'Filter Pending, Verified, Corr., or All records and search any faculty member instantly.'],
+        ['Certificate Eye Preview', 'Tap the Eye icon on any submission to inspect certificates and PDFs before deciding.'],
+        ['Approve or Request Fix', 'Approve valid records or request corrections with clear remarks for resubmission.'],
+        ['Add Dept Faculty', 'Add new Faculty accounts inside your department with strong 8+ char password enforcement.'],
+        ['Aligned A4 PDF Reports', 'Generate structured department reports cleanly formatted for NAAC and NBA documentation.']
+      ],
+      FACULTY: [
+        ['Faculty Home KPIs', 'View total, approved, pending, and correction submissions on one clean dashboard.'],
+        ['16 Activity Categories', 'Add FDPs, journals, patents, conferences, or save drafts whenever needed.'],
+        ['Schedule Date & Time', 'Pick start/end dates and scheduled times smoothly using the kit calendar & time picker.'],
+        ['Evidence & Eye Preview', 'Upload PDF/image proof and verify your certificate via the Eye preview before submitting.'],
+        ['3-Stage Approval Timeline', 'Track each submission through In-charge, HOD, and IQAC sign-off step by step.'],
+        ['Profile & Strong Password', 'Edit profile contact details and keep your account secure with strong password rules.']
+      ],
+      INCHARGE: [
+        ['In-charge Review Queue', 'Inspect faculty submissions at the first department verification stage.'],
+        ['Search & Single-Row Chips', 'Filter Pending, Verified, or Corr. items without horizontal scrolling.'],
+        ['Inline Certificate Viewer', 'Inspect uploaded PDFs and images with the Eye viewer before taking action.'],
+        ['Verify or Return', 'Verify authentic records toward HOD or return incomplete proof with remarks.'],
+        ['Department Faculty & PDF', 'Review assigned department faculty activity counts and export PDF summaries.']
+      ],
+      IQAC: [
+        ['IQAC Quality Dashboard', 'Track institutional verification readiness and pending final sign-offs across campus.'],
+        ['User & Role Creation', 'Create HOD, Department In-charge, and Faculty accounts and manage activations.'],
+        ['Final Audit Approval', 'Verify evidence and grant final IQAC approval to lock accredited records.'],
+        ['AQAR Criteria Progress', 'Monitor NAAC/NBA criteria completion percentages across departments.'],
+        ['Annual AQAR Reports', 'Export cleanly aligned A4 PDF institutional reports ready for inspection.']
+      ],
+      MANAGEMENT: [
+        ['Stage 1: Subscription Plan', 'Select and activate your Institutional Plan to unlock campus modules.'],
+        ['Stage 2: One-Time IQAC Setup', 'Create your IQAC Coordinator once — the setup gate hides permanently afterwards.'],
+        ['Stage 3: Campus Overview', 'View department totals, faculty counts, and verified records across campus.'],
+        ['Billing & GST Invoices', 'Inspect subscription validity, UPI/Razorpay payments, and invoices cleanly.'],
+        ['Consolidated Reports', 'Export institutional A4 PDF summaries across departments and academic years.']
+      ],
+      SUPER_ADMIN: [
+        ['Platform Analytics', 'Track total active colleges, verified academic submissions, and platform billing.'],
+        ['4-Step College Onboarding', 'Register institutions quickly with Jelly Check department selection & validation.'],
+        ['Subscription Plans', 'Create or customize Starter, Pro, and Enterprise campus subscription tiers.'],
+        ['System Health Monitor', 'Check API, DB, and storage status or toggle maintenance mode safely.'],
+        ['Support Oversight', 'Resolve or close institutional support tickets from one central dashboard.']
+      ]
+    };
+    function openRoleTutorial(roleId = state.role) {
+      if (!ROLE_TUTORIALS[roleId]) return;
+      state.tutorialRole = roleId;
+      state.tutorialStep = 0;
+      renderModal();
+    }
+    function dismissTutorial() {
+      if (state.tutorialRole) state.seenTutorials[state.tutorialRole] = true;
+      state.tutorialRole = null;
+      state.tutorialStep = 0;
+      renderModal();
+    }
+    function nextTutorialStep(delta) {
+      const steps = ROLE_TUTORIALS[state.tutorialRole] || [];
+      const next = state.tutorialStep + delta;
+      if (next >= steps.length) { dismissTutorial(); return; }
+      if (next >= 0) state.tutorialStep = next;
+      renderModal();
+    }
+    function renderTutorialModalBody(roleId, idx) {
+      const steps = ROLE_TUTORIALS[roleId] || ROLE_TUTORIALS.FACULTY;
+      const [title, desc] = steps[idx] || steps[0];
+      return `
+        <div class="mdb-cert-dialog p-4 space-y-3" onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF1FA] text-[#3D4FB8]">${roleId} Guide · ${idx + 1}/${steps.length}</span>
+            <button type="button" onclick="dismissTutorial()" class="mdb-btn mdb-btn-secondary px-2.5 text-[11px]" style="min-height:28px">Skip</button>
+          </div>
+          <div class="flex gap-1">
+            ${steps.map((_, i) => `<span class="flex-1 h-1 rounded-full ${i <= idx ? 'bg-[#3D4FB8]' : 'bg-[#E2E8F0]'}"></span>`).join('')}
+          </div>
+          <div class="space-y-1">
+            <div class="text-sm font-bold text-[#151A17]">${title}</div>
+            <div class="text-xs text-[#5E6761] leading-relaxed">${desc}</div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            ${idx > 0 ? kitBtn('Back', 'nextTutorialStep(-1)', 'secondary', 'flex-1') : '<div></div>'}
+            ${kitBtn(idx < steps.length - 1 ? 'Next' : 'Get Started', 'nextTutorialStep(1)', 'primary', idx > 0 ? 'flex-1' : 'w-full')}
+          </div>
+        </div>`;
+    }
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      render();
+    }
+    function topBar(title, subtitle, showBack = false, unread = 3) {
+      return `
+        <div class="sticky top-0 z-10 bg-white border-b border-[#e2e8f0] px-4 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${showBack ? `<button type="button" onclick="goBack()" class="w-8 h-8 rounded-full bg-[#F4F6F3] hover:bg-[#ECEFEB] flex items-center justify-center text-[#151A17] shrink-0" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>` : ''}
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-[#0f172a] truncate">${title}</div>
+              ${subtitle ? `<div class="text-[11px] text-[#475569] truncate">${subtitle}</div>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+            <button type="button" onclick="toggleDarkMode()" class="w-8 h-8 rounded-full bg-[#f1f5f9] flex items-center justify-center text-xs" title="${state.darkMode ? 'Light Mode' : 'Dark Mode'}" aria-label="Toggle Dark Mode">${state.darkMode ? '☀️' : '🌙'}</button>
+            ${!showBack ? `
+              <button onclick="openSub('NOTIFICATIONS')" class="relative w-8 h-8 rounded-full bg-[#f1f5f9] flex items-center justify-center text-xs" aria-label="Notifications">
+                🔔
+                ${unread > 0 ? `<span class="absolute -top-0.5 -right-0.5 bg-[#e11d48] text-white text-[9px] font-bold px-1 rounded-full">${unread}</span>` : ''}
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function openActivitiesFiltered(cat) {
+      state.activityFilter = cat;
+      state.subScreen = null;
+      state.tab = 'activities';
+      render();
+    }
+    function openQueueFiltered(status) {
+      state.verifyFilter = status;
+      state.subScreen = null;
+      state.tab = 'verify';
+      render();
+    }
+    function kpiCard(title, value, accentBg = '#eef2ff', accentFg = '#1e3a8a', onclickJs = '') {
+      const clickableCls = onclickJs ? 'cursor-pointer hover:border-[#3D4FB8] active:scale-[0.98] transition' : '';
+      return `
+        <div ${onclickJs ? `onclick="${onclickJs}" role="button" tabindex="0"` : ''} class="bg-white border border-[#e2e8f0] rounded-2xl p-3 flex items-center gap-2.5 ${clickableCls}">
+          <div style="background:${accentBg};color:${accentFg}" class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold shrink-0">■</div>
+          <div class="min-w-0">
+            <div class="text-base font-bold text-[#0f172a] leading-tight">${value}</div>
+            <div class="text-[11px] text-[#475569] leading-tight">${title}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setRole(roleId) {
+      state.role = roleId;
+      state.subScreen = null;
+      state.uiState = 'DEFAULT';
+      state.tab = roleId === 'AUTH' ? 'INST_SELECT' : 'home';
+      if (roleId !== 'AUTH' && !state.seenTutorials[roleId] && ROLE_TUTORIALS[roleId]) {
+        state.tutorialRole = roleId;
+        state.tutorialStep = 0;
+      } else {
+        state.tutorialRole = null;
+      }
+      render();
+    }
+
+    function setTab(tabId) {
+      state.tab = tabId;
+      state.subScreen = null;
+      render();
+    }
+
+    function openSub(sub) {
+      state.subScreen = sub;
+      render();
+    }
+
+    function goBack() {
+      state.subScreen = null;
+      render();
+    }
+
+    function kitGlyphSvg(glyph) {
+      const ring = `<circle cx="60" cy="60" r="40" />`;
+      const thin = `stroke-width="5" opacity="0.55"`;
+      const motifs = {
+        lens: `<g class="mdb-ep__m-lens">${ring}<path ${thin} d="M38 48a26 26 0 0 1 14-14" /><path d="M89 89l17 17" stroke-width="14" /><path class="mdb-ep__q" d="M52 52a8 8 0 1 1 11 7.4c-2 .9-3 2.4-3 4.6v1M60 74v.01" stroke-width="6" /></g>`,
+        lock: `<g>${ring}<path class="mdb-ep__shackle" d="M44 27v-7a16 16 0 0 1 32 0v7" stroke-width="10" /><circle cx="60" cy="56" r="7" fill="currentColor" stroke="none" /><path d="M60 60v12" stroke-width="7" /></g>`,
+        clock: `<g>${ring}<path ${thin} d="M60 28v4M92 60h-4M60 92v-4M28 60h4" /><path class="mdb-ep__hour" d="M60 60l14 10" stroke-width="7" /><path class="mdb-ep__minute" d="M60 60V34" stroke-width="6" /><circle cx="60" cy="60" r="4" fill="currentColor" stroke="none" /></g>`,
+        gear: `<g><g class="mdb-ep__gear-big">${ring}${Array.from({length:10},(_,i)=>`<path d="M60 13v-4" stroke-width="14" stroke-linecap="butt" transform="rotate(${i*36} 60 60)" />`).join('')}</g><g class="mdb-ep__gear-small"><circle cx="60" cy="60" r="12" stroke-width="6" />${Array.from({length:6},(_,i)=>`<path d="M60 44v-4" stroke-width="6" stroke-linecap="butt" transform="rotate(${i*60} 60 60)" />`).join('')}</g></g>`,
+        signal: `<g>${ring}<path class="mdb-ep__bar" style="--b:0" d="M44 76v-6" stroke-width="8" /><path class="mdb-ep__bar" style="--b:1" d="M56 76V60" stroke-width="8" /><path class="mdb-ep__bar" style="--b:2" d="M68 76V50" stroke-width="8" /><path class="mdb-ep__bar" style="--b:3" d="M80 76V40" stroke-width="8" /><path class="mdb-ep__slash" stroke="#B83235" d="M36 36l48 48" stroke-width="7" pathLength="1" /></g>`
+      };
+      return `<svg class="relative block w-full h-full overflow-visible" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">${motifs[glyph] || ''}</svg>`;
+    }
+
+    function renderUiOverlay() {
+      if (state.uiState === 'DEFAULT') return null;
+      if (state.uiState === 'LOADING') {
+        return `
+          ${topBar('Loading...', 'Syncing Professor360 API')}
+          <div class="p-4 space-y-3" role="status" aria-busy="true">
+            <div class="mdb-skeleton h-11 w-full rounded-xl"></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${[1,2,3,4].map(() => `
+                <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3 flex items-center gap-2.5">
+                  <div class="mdb-skeleton w-9 h-9 rounded-xl shrink-0"></div>
+                  <div class="flex-1 space-y-1.5">
+                    <div class="mdb-skeleton h-4 w-12 rounded-md"></div>
+                    <div class="mdb-skeleton h-2.5 w-20 rounded-full"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${[1,2].map(() => `
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex justify-between items-center gap-2">
+                  <div class="mdb-skeleton h-3.5 w-40 rounded-full"></div>
+                  <div class="mdb-skeleton h-5 w-16 rounded-full"></div>
+                </div>
+                <div class="mdb-skeleton h-3 w-full rounded-full"></div>
+                <div class="mdb-skeleton h-3 w-2/3 rounded-full"></div>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      const presets = {
+        EMPTY: {
+          digits: null, pill: 'No Records', glyph: 'lens',
+          toneFg: '#267553', toneSoft: '#E3F1E9',
+          title: 'No records found',
+          desc: 'Nothing matches your current filters yet. Reset your view or add a new submission.',
+          btn: 'Reset View', ref: null
+        },
+        OFFLINE: {
+          digits: null, pill: 'Offline', glyph: 'signal',
+          toneFg: '#5E6761', toneSoft: '#EEF1ED',
+          title: "You're offline",
+          desc: 'Check your internet connection. Professor360 reloads automatically as soon as you are back online.',
+          btn: 'Try again', ref: null
+        },
+        ERROR: {
+          digits: ['5', '0'], pill: null, glyph: 'gear',
+          toneFg: '#B83235', toneSoft: '#FBE4E3',
+          title: 'Something went wrong on our side',
+          desc: "It's not you. The error has been logged. Try again, or share the reference ID below.",
+          btn: 'Try again', ref: 'req_p360_500'
+        },
+        SESSION_EXPIRED: {
+          digits: ['4', '1'], pill: null, glyph: 'clock',
+          toneFg: '#2F5BB7', toneSoft: '#E6EEFB',
+          title: 'Your session has expired',
+          desc: 'For your security we sign you out after a while. Sign in again to pick up where you left off.',
+          btn: 'Sign in again', ref: null
+        },
+        ACCESS_DENIED: {
+          digits: ['4', '3'], pill: null, glyph: 'lock',
+          toneFg: '#8A5A00', toneSoft: '#FBF0D6',
+          title: "You don't have access to this page",
+          desc: "Your role doesn't include this module. Ask an institution admin to grant access.",
+          btn: 'Go back', ref: null
+        }
+      }[state.uiState];
+
+      const glyphHtml = `
+        <span class="mdb-ep__glyph relative block flex-none w-[0.82em] h-[0.82em]" style="color:${presets.toneFg}">
+          <span class="mdb-ep__halo absolute inset-[-18%] rounded-full" style="background:radial-gradient(circle,${presets.toneSoft} 0%,transparent 72%)"></span>
+          ${kitGlyphSvg(presets.glyph)}
+        </span>`;
+
+      const hero = presets.digits
+        ? `<div class="flex items-center justify-center gap-1 text-[84px] font-extrabold leading-none tracking-[-0.04em] text-[#151A17] select-none tabular-nums">
+            <span class="mdb-ep__digit" data-pos="0">${presets.digits[0]}</span>
+            ${glyphHtml}
+            <span class="mdb-ep__digit" data-pos="2">${presets.digits[1]}</span>
+          </div>`
+        : `<div class="flex flex-col items-center gap-3 text-[88px] select-none">
+            ${glyphHtml}
+            <span class="mdb-ep__pill px-3 py-1 rounded-full text-[11px] font-semibold" style="background:${presets.toneSoft};color:${presets.toneFg}">${presets.pill}</span>
+          </div>`;
+
+      return `
+        <div class="mdb-ep min-h-[590px] px-5 py-8 flex flex-col items-center justify-center text-center bg-[#f8fafc]">
+          ${hero}
+          <h2 class="mdb-ep__title mt-4 text-lg font-bold text-[#151A17] leading-snug">${presets.title}</h2>
+          <p class="mdb-ep__desc mt-2 text-xs text-[#5E6761] leading-relaxed max-w-[260px]">${presets.desc}</p>
+          <div class="mdb-ep__actions mt-5 flex flex-wrap justify-center gap-2">
+            <button onclick="state.uiState='DEFAULT';render()" class="px-4 py-2 rounded-xl bg-[#3D4FB8] text-white text-xs font-semibold shadow-sm">${presets.btn}</button>
+            <button onclick="setRole('AUTH')" class="px-3.5 py-2 rounded-xl bg-white border border-[#cbd5e1] text-[#151A17] text-xs font-semibold">Go to home</button>
+          </div>
+          ${presets.ref ? `
+            <div class="mdb-ep__ref mt-5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-black/10 text-[11px] text-[#5E6761]">
+              <span>Reference</span>
+              <code class="font-mono text-[#151A17] font-semibold">${presets.ref}</code>
+            </div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderSubScreen() {
+      if (state.subScreen === 'NOTIFICATIONS') {
+        return topBar('Notifications', 'Unread & Workflow Alerts', true) + `
+          <div class="p-4 space-y-2.5">
+            <div class="bg-[#eef2ff] border border-[#c7d2fe] rounded-2xl p-3.5">
+              <div class="flex justify-between items-center"><span class="text-xs font-bold">Correction Requested (HOD)</span><span class="w-2 h-2 rounded-full bg-[#4f46e5]"></span></div>
+              <p class="text-[11px] text-[#475569] mt-1">Please re-upload the signed FDP completion certificate with date.</p>
+            </div>
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5">
+              <div class="text-xs font-bold">IQAC Final Verification Complete</div>
+              <p class="text-[11px] text-[#475569] mt-1">Journal publication "AI-Assisted Quality Assurance" verified for AQAR.</p>
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'PROFILE' || state.tab === 'profile') {
+        return topBar('My Profile', ROLES.find(r => r.id === state.role)?.label || 'User', state.subScreen === 'PROFILE') + `
+          <div class="p-4 space-y-3">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div onclick="document.getElementById('profPicInput')?.click()" class="relative w-12 h-12 rounded-full bg-[#eef2ff] text-[#1e3a8a] font-bold flex items-center justify-center text-lg shrink-0 overflow-hidden cursor-pointer border border-[#3D4FB8]/20" title="Change Profile Picture">
+                    ${state.profile.avatarUrl ? `<img src="${state.profile.avatarUrl}" alt="Profile Picture" class="w-full h-full object-cover" />` : (state.profile.name||'P')[0].toUpperCase()}
+                    ${state.profileEditing ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] text-center py-0.5 leading-none">📷</span>` : ''}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold truncate">${state.profile.name}</div>
+                    <div class="text-[11px] text-[#475569] truncate">${state.profile.email}</div>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#ecfdf5] text-[#059669] text-[10px] font-semibold">${state.role}</span>
+                  </div>
+                </div>
+                <button type="button" onclick="state.profileEditing=!state.profileEditing;render()" class="mdb-btn px-3 py-1 rounded-full text-[11px] font-bold bg-[#EEF1FA] text-[#3D4FB8] border border-[#C6CEF2] shrink-0">${state.profileEditing ? 'Cancel' : '✎ Edit'}</button>
+              </div>
+              <input id="profPicInput" type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(this)" />
+              <div class="border-t border-[#e2e8f0] pt-2 text-[11px] space-y-1">
+                <div class="flex justify-between"><span class="text-[#475569]">Employee ID</span><span class="font-semibold">${state.profile.empId}</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Department</span><span class="font-semibold">${state.profile.dept}</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Qualification</span><span class="font-semibold">${state.profile.qualification}</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Mobile</span><span class="font-semibold">${state.profile.phone}</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Institution</span><span class="font-semibold">${state.selectedInst.name}</span></div>
+              </div>
+              ${state.profileEditing ? `
+                <div class="border-t border-[#e2e8f0] pt-2.5 space-y-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    ${kitBtn('📷 ' + (state.profile.avatarUrl ? 'Change Photo' : 'Upload Photo'), "document.getElementById('profPicInput')?.click()", 'secondary', 'flex-1')}
+                    ${state.profile.avatarUrl ? kitBtn('Remove', 'clearProfilePhoto()', 'soft-danger', 'px-3 shrink-0') : ''}
+                  </div>
+                  <input value="${state.profile.name.replace(/"/g,'&quot;')}" oninput="state.profile.name=this.value" placeholder="Full Name" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5" />
+                  <input value="${state.profile.qualification.replace(/"/g,'&quot;')}" oninput="state.profile.qualification=this.value" placeholder="Qualification" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5" />
+                  <input value="${state.profile.phone.replace(/"/g,'&quot;')}" oninput="state.profile.phone=this.value" placeholder="Mobile Number" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5" />
+                  <textarea rows="2" oninput="state.profile.bio=this.value" placeholder="Academic Bio" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5">${state.profile.bio}</textarea>
+                  ${kitBtn('Save Profile', 'saveProfileChanges()', 'primary')}
+                </div>
+              ` : ''}
+            </div>
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3 divide-y divide-[#e2e8f0] text-xs font-medium">
+              <div onclick="state.pwForm={current:'',next:'',confirm:'',error:''};openSub('CHANGE_PASSWORD')" class="py-2.5 flex justify-between items-center cursor-pointer hover:text-[#3D4FB8]"><span>🔐 Change Password</span><span>›</span></div>
+              <div onclick="openSub('NOTIF_SETTINGS')" class="py-2.5 flex justify-between items-center cursor-pointer hover:text-[#3D4FB8]"><span>🔔 Notification Settings</span><span>›</span></div>
+              <div onclick="openSub('HELP_SUPPORT')" class="py-2.5 flex justify-between items-center cursor-pointer hover:text-[#3D4FB8]"><span>🎧 Help &amp; Technical Support</span><span>›</span></div>
+              <div onclick="setRole('AUTH')" class="py-2.5 flex justify-between items-center text-[#e11d48] cursor-pointer"><span>🚪 Log Out</span><span>›</span></div>
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'CHANGE_PASSWORD') {
+        const f = state.pwForm;
+        return topBar('Change Password', 'Minimum 8 chars · Strong Policy', true) + `
+          <div class="p-4 space-y-3 text-xs">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5">
+              <div>
+                <label class="text-[11px] font-semibold text-[#475569]">Current Password</label>
+                <input type="password" value="${f.current.replace(/"/g,'&quot;')}" oninput="state.pwForm.current=this.value" placeholder="Enter current password" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#475569]">New Password</label>
+                <input type="password" value="${f.next.replace(/"/g,'&quot;')}" oninput="state.pwForm.next=this.value;render()" placeholder="Min 8 chars (A-Z, a-z, 0-9, !@#)" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                ${pwRulesBadges(f.next)}
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#475569]">Confirm New Password</label>
+                <input type="password" value="${f.confirm.replace(/"/g,'&quot;')}" oninput="state.pwForm.confirm=this.value" placeholder="Re-enter new password" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+              </div>
+              ${f.error ? `<div class="text-[11px] text-[#B83235] font-semibold bg-[#FBE4E3] rounded-xl px-3 py-2">${f.error}</div>` : ''}
+              ${kitBtn('Update Password', 'submitChangePassword()', 'primary')}
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'NOTIF_SETTINGS') {
+        return topBar('Notification Settings', 'Alert Preferences', true) + `
+          <div class="p-4 space-y-2.5 text-xs">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-3">
+              <div class="flex justify-between items-center">
+                <div><div class="font-bold">Push Notifications</div><div class="text-[11px] text-[#475569]">Instant alerts for approvals &amp; corrections</div></div>
+                ${jellySwitch('swPush', state.notifPush, 'state.notifPush=!state.notifPush;showToast("Push notifications updated");render()')}
+              </div>
+              <div class="flex justify-between items-center border-t border-[#e2e8f0] pt-3">
+                <div><div class="font-bold">Email Digest</div><div class="text-[11px] text-[#475569]">Daily verification summary to ${state.profile.email}</div></div>
+                ${jellySwitch('swEmail', state.notifEmail, 'state.notifEmail=!state.notifEmail;showToast("Email preferences saved");render()')}
+              </div>
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'HELP_SUPPORT') {
+        return topBar('Help & Technical Support', 'Professor360 Helpdesk', true) + `
+          <div class="p-4 space-y-2.5 text-xs">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2">
+              <div class="font-bold text-sm">Institutional Support Desk</div>
+              <div class="text-[#475569]">Email: support@professor360.in</div>
+              <div class="text-[#475569]">Phone: +91 44 2815 4490 (Mon–Sat, 9 AM – 6 PM)</div>
+              ${kitBtn('Copy Support Ticket Ref', "showToast('Ticket #P360-HELP-2026 copied');render()", 'soft')}
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'ADD_ACTIVITY') {
+        const cats = ['FDP', 'WORKSHOP', 'SEMINAR', 'CONFERENCE', 'PUBLICATION', 'BOOK', 'PATENT', 'RESEARCH', 'CERTIFICATION', 'AWARD'];
+        return topBar('Add Academic Activity', '16 Categories Supported', true) + `
+          <div class="p-4 space-y-3">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5">
+              <div>
+                <label class="text-[11px] font-semibold text-[#475569] block mb-1">Activity Category</label>
+                ${kitSelect('actCatSel', state.activityCategory, cats, 'activityCategory')}
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#475569]">Activity Title</label>
+                <input value="${state.actTitle.replace(/"/g,'&quot;')}" oninput="state.actTitle=this.value" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#475569]">Date Range &amp; Scheduled Time (Kit)</label>
+                <div class="mt-1 space-y-1.5">
+                  <button type="button" onclick="openSchedulePicker('dates','start')" data-open="${state.pickerOpen && state.pickerView==='dates'}" class="mdb-field">
+                    <svg class="w-4 h-4 text-[#3D4FB8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span class="truncate">${fmtDayLabel(state.rangeStart).replace(', 2026','')} – ${fmtDayLabel(state.rangeEnd)}</span>
+                    <span class="mdb-field__chev text-[10px]">▾</span>
+                  </button>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="openSchedulePicker('time','start')" data-open="${state.pickerOpen && state.pickerView==='time' && state.timeTarget==='start'}" class="mdb-field text-[10px]">
+                      <span class="text-[#5E6761]">Start:</span>
+                      <span class="truncate font-bold">${fmtTime12(state.startTime)}</span>
+                    </button>
+                    <button type="button" onclick="openSchedulePicker('time','end')" data-open="${state.pickerOpen && state.pickerView==='time' && state.timeTarget==='end'}" class="mdb-field text-[10px]">
+                      <span class="text-[#5E6761]">End:</span>
+                      <span class="truncate font-bold">${fmtTime12(state.endTime)}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              ${kitJellyCheck(state.onlineMode, 'Online / Virtual FDP Mode (Jelly Check)', 'onlineMode')}
+            </div>
+            <!-- Reusable Upload Component -->
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-bold">Supporting Evidence / Certificate</div>
+                <input id="androidFileInp" type="file" accept=".pdf,image/*" class="hidden" onchange="handleRealFileSelect(this)" />
+                <button type="button" onclick="document.getElementById('androidFileInp')?.click()" class="text-[11px] font-semibold text-[#3D4FB8]">Change File</button>
+              </div>
+              <div class="text-[11px] text-[#475569]">PDF, JPG, PNG (max 10 MB)</div>
+              ${state.hasFile ? `
+                <div class="bg-[#f1f5f9] rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-semibold truncate">${state.actFileName}</div>
+                    <div class="text-[10px] text-[#059669]">✓ Ready to upload · ${state.actFileSize}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openCertPreview(state.actFileName, state.actTitle)" title="Preview Certificate" aria-label="Preview Certificate" class="w-8 h-8 rounded-full bg-white border border-black/10 text-[#3D4FB8] grid place-items-center hover:bg-[#E8EBFA] active:scale-90 transition">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button type="button" onclick="state.hasFile=false;render()" class="text-[#e11d48] font-semibold text-[11px] px-1.5 py-1">Remove</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 gap-2">
+                  ${kitBtn('📎 Select File', "document.getElementById('androidFileInp')?document.getElementById('androidFileInp').click():attachSampleCert('Updated_Certificate_2026.pdf','512 KB')", 'secondary')}
+                  ${kitBtn('📷 Camera', "attachSampleCert('Camera_Cert_Capture.jpg','640 KB')", 'secondary')}
+                </div>
+              `}
+            </div>
+            ${kitBtn('Save & Submit Activity', 'submitFacultyActivity()', 'primary')}
+          </div>`;
+      }
+      if (state.subScreen === 'ACTIVITY_TIMELINE') {
+        return topBar('Submission Details', 'Approval Workflow Timeline', true) + `
+          <div class="p-4 space-y-3">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-1.5">
+              ${badge('PENDING_HOD')}
+              <div class="text-sm font-bold pt-1">IEEE Conference Paper on Edge ML</div>
+              <div class="text-xs text-[#475569]">CONFERENCE · Anna University · 2026-10-18</div>
+            </div>
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-3">
+              <div class="text-xs font-bold">Approval Workflow Timeline</div>
+              ${[
+                ['Faculty Submission', '2026-10-19', true],
+                ['Dept. In-charge Verification', 'Verified · 2026-10-20', true],
+                ['HOD Approval', 'Pending Review', false],
+                ['IQAC Final Verification', 'Pending', false]
+              ].map(([t, s, done]) => `
+                <div class="flex items-start gap-2.5">
+                  <div class="w-3 h-3 rounded-full mt-1" style="background:${done ? '#059669' : '#cbd5e1'}"></div>
+                  <div>
+                    <div class="text-xs font-semibold">${t}</div>
+                    <div class="text-[11px] text-[#475569]">${s}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'VERIFICATION_DETAIL') {
+        const rec = state.verifyRows.find(r => r.id === state.selectedVerifyId) || state.verifyRows[0];
+        const bKey = rec.status === 'PENDING' ? (state.role === 'HOD' ? 'PENDING_HOD' : state.role === 'IQAC' ? 'PENDING_IQAC' : 'PENDING_INCHARGE') : rec.badgeKey;
+        return topBar('Submission Verification', state.role + ' Review', true) + `
+          <div class="p-4 space-y-3">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-1.5">
+              ${badge(bKey)}
+              <div class="text-sm font-bold pt-1">${rec.title}</div>
+              <div class="text-xs text-[#475569]">Faculty: ${rec.fac}</div>
+            </div>
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-bold">Evidence Viewer</div>
+              <div class="bg-[#f1f5f9] rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                <span class="truncate">📄 ${rec.cert}</span>
+                <button type="button" onclick="openCertPreview('${rec.cert}','${rec.title}')" class="w-8 h-8 rounded-full bg-white border border-black/10 text-[#3D4FB8] grid place-items-center shrink-0">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5">
+              <div class="text-xs font-bold">Decision</div>
+              <textarea rows="2" oninput="state.verifyRemark=this.value" placeholder="Remarks (required if requesting correction)..." class="w-full border border-[#cbd5e1] rounded-xl p-2.5 text-xs">${state.verifyRemark}</textarea>
+              <div class="grid grid-cols-2 gap-2">
+                ${kitBtn('Request Correction', "decideVerify('CORRECTION')", 'soft-danger')}
+                ${kitBtn(state.role==='HOD'?'Approve':'Verify', "decideVerify('APPROVED')", 'primary')}
+              </div>
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'CREATE_USER') {
+        return topBar('Create User Account', 'IQAC Administration', true) + `
+          <div class="p-4 space-y-3">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5 text-xs">
+              <div><label class="font-semibold text-[#475569] block mb-1">Role</label>
+                ${kitSelect('userRoleSel', state.userRoleSel, ['Faculty Member', 'Head of Department (HOD)', 'Department In-charge'], 'userRoleSel')}
+              </div>
+              <div><label class="font-semibold text-[#475569] block mb-1">Registered Department (Dropdown Only)</label>
+                ${kitSelect('userDeptSel', state.userDeptSel, ['Artificial intelligence (25AI55)', 'IT (108)', 'Computer Science (104)', 'Electronics (106)'], 'userDeptSel')}
+              </div>
+              <div><label class="font-semibold text-[#475569]">Full Name</label><input value="Prof. Anitha Devi" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" /></div>
+              <div><label class="font-semibold text-[#475569]">Employee ID</label><input value="EMP-1092" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" /></div>
+              <div><label class="font-semibold text-[#475569]">Official Email</label><input value="anitha@irce.edu.in" class="mt-1 w-full border border-[#cbd5e1] rounded-xl px-3 py-2" /></div>
+              ${kitBtn('Create Account', 'goBack()', 'primary')}
+            </div>
+          </div>`;
+      }
+      if (state.subScreen === 'REGISTER_INST') {
+        return topBar('Institution Onboarding', `Step ${state.regStep} of 4`, true) + `
+          <div class="p-4 space-y-3">
+            <div class="w-full bg-[#e2e8f0] h-1.5 rounded-full overflow-hidden"><div class="bg-[#1e3a8a] h-full" style="width:${state.regStep*25}%"></div></div>
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5 text-xs">
+              ${state.regStep===1 ? `
+                <div class="font-bold text-sm">Step 1: Institution Details</div>
+                <input value="${state.newInst.name.replace(/"/g,'&quot;')}" oninput="state.newInst.name=this.value" placeholder="Institution Name" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="${state.newInst.code.replace(/"/g,'&quot;')}" oninput="state.newInst.code=this.value" placeholder="Institution Code" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                ${kitSelect('instTypeSel', state.instTypeSel, ['Engineering College', 'Arts & Science College', 'Polytechnic College', 'University'], 'instTypeSel')}
+              ` : state.regStep===2 ? `
+                <div class="font-bold text-sm">Step 2: Contact & Location</div>
+                <input value="${state.newInst.email.replace(/"/g,'&quot;')}" oninput="state.newInst.email=this.value" placeholder="Official Email" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="${state.newInst.stateName.replace(/"/g,'&quot;')}" oninput="state.newInst.stateName=this.value" placeholder="State" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="${state.newInst.city.replace(/"/g,'&quot;')}" oninput="state.newInst.city=this.value" placeholder="City / District" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+              ` : state.regStep===3 ? `
+                <div class="font-bold text-sm">Step 3: Select Departments (Jelly Check)</div>
+                ${kitJellyCheck(state.deptChecks.cse, 'Computer Science & Engg', 'deptChecks.cse')}
+                ${kitJellyCheck(state.deptChecks.it, 'Information Technology', 'deptChecks.it')}
+                ${kitJellyCheck(state.deptChecks.ece, 'Electronics & Comm.', 'deptChecks.ece')}
+                ${kitJellyCheck(state.deptChecks.mech, 'Mechanical Engineering', 'deptChecks.mech')}
+              ` : `
+                <div class="font-bold text-sm">Step 4: Management Representative</div>
+                <input value="${state.newInst.rep.replace(/"/g,'&quot;')}" oninput="state.newInst.rep=this.value" placeholder="Management Rep Name" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="${state.newInst.repEmail.replace(/"/g,'&quot;')}" oninput="state.newInst.repEmail=this.value" placeholder="Management Email" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+              `}
+            </div>
+            <div class="flex gap-2">
+              ${state.regStep>1 ? kitBtn('Previous', 'state.regStep--;render()', 'secondary', 'flex-1') : ''}
+              ${kitBtn(state.regStep<4?'Next':'Complete Onboarding', state.regStep<4?'state.regStep++;render()':'completeOnboarding()', 'primary', 'flex-1')}
+            </div>
+          </div>`;
+      }
+      return null;
+    }
+
+    function renderRoleContent() {
+      if (state.role === 'AUTH') {
+        if (state.tab === 'SPLASH') {
+          return `
+            <div class="h-full bg-[#1e3a8a] text-white flex flex-col items-center justify-center p-6 text-center space-y-3 min-h-[600px]">
+              <div class="w-16 h-16 rounded-2xl bg-white text-[#1e3a8a] flex items-center justify-center text-3xl font-bold">🎓</div>
+              <div class="text-2xl font-bold">Professor360</div>
+              <div class="text-xs text-white/80">IQAC & Academic Accreditation SaaS</div>
+            </div>`;
+        }
+        if (state.tab === 'SUPER_ADMIN_LOGIN') {
+          return topBar('Super Admin Portal', 'Direct Platform Login', true) + `
+            <div class="p-4 space-y-3">
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-3 text-xs">
+                <div class="font-bold text-sm">Platform Administration</div>
+                <div class="text-[#475569]">No institution selection required.</div>
+                <input placeholder="Super Admin Email" value="admin@professor360.in" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2.5" />
+                <input type="password" value="••••••••" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2.5" />
+                ${kitBtn('Sign In as Super Admin', "setRole('SUPER_ADMIN')", 'primary')}
+              </div>
+            </div>`;
+        }
+        if (state.tab === 'FORGOT_PASSWORD' || state.tab === 'ACTIVATE') {
+          const isAct = state.tab === 'ACTIVATE';
+          return topBar(isAct ? 'Activate Account' : 'Reset Password', null, true) + `
+            <div class="p-4 space-y-3 text-xs">
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5">
+                <div class="font-bold text-sm">${isAct ? 'Account Activation' : 'Reset Password'}</div>
+                <input placeholder="Activation / Reset Token (e.g. P360-9042)" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <div>
+                  <input type="password" value="${(state.pwForm.next||'').replace(/"/g,'&quot;')}" oninput="state.pwForm.next=this.value;render()" placeholder="New Strong Password (8+ chars, A-Z, a-z, 0-9, !@#)" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                  ${pwRulesBadges(state.pwForm.next)}
+                </div>
+                <input type="password" value="${(state.pwForm.confirm||'').replace(/"/g,'&quot;')}" oninput="state.pwForm.confirm=this.value" placeholder="Confirm Password" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                ${state.pwForm.error ? `<div class="text-[11px] text-[#B83235] font-semibold bg-[#FBE4E3] rounded-xl px-3 py-2">${state.pwForm.error}</div>` : ''}
+                ${kitBtn(isAct ? 'Activate & Sign In' : 'Confirm Password Reset', "const chk=checkStrongPassword(state.pwForm.next);if(!chk.ok){state.pwForm.error=chk.msg;render();return;}if(state.pwForm.next!==state.pwForm.confirm){state.pwForm.error='Passwords do not match';render();return;}state.pwForm={current:'',next:'',confirm:'',error:''};showToast('Password updated! Ready to sign in');setTab('LOGIN')", 'primary')}
+              </div>
+            </div>`;
+        }
+        if (state.tab === 'LOGIN') {
+          return topBar('Institutional Sign In', null, true) + `
+            <div class="p-4 space-y-3">
+              <div class="bg-[#eef2ff] border border-[#c7d2fe] rounded-2xl p-3.5 flex justify-between items-center">
+                <div>
+                  <div class="text-[10px] font-bold text-[#1e3a8a]">SELECTED INSTITUTION</div>
+                  <div class="text-xs font-bold text-[#172554]">${state.selectedInst.name}</div>
+                  <div class="text-[11px] text-[#475569]">Code: ${state.selectedInst.code}</div>
+                </div>
+                <button onclick="setTab('INST_SELECT')" class="text-xs font-semibold text-[#1e3a8a]">Change</button>
+              </div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-3 text-xs">
+                <div class="text-base font-bold">Welcome Back</div>
+                <input placeholder="Official Email" value="faculty@irce.edu.in" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2.5" />
+                <input type="password" value="••••••••" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2.5" />
+                <div class="flex justify-between text-[#1e3a8a] font-semibold">
+                  <button type="button" onclick="state.pwForm={current:'',next:'',confirm:'',error:''};setTab('ACTIVATE')" class="hover:underline">Activate Account</button>
+                  <button type="button" onclick="state.pwForm={current:'',next:'',confirm:'',error:''};setTab('FORGOT_PASSWORD')" class="hover:underline">Forgot Password?</button>
+                </div>
+                ${kitBtn('Sign In', "setRole('FACULTY')", 'primary')}
+              </div>
+            </div>`;
+        }
+        // Default: Institution Selection (includes newly onboarded institutions)
+        const insts = [
+          { name: 'Demo engineering college', code: '1233', city: 'Vettavalam', state: 'Tamilnadu', acc: 'NAAC' },
+          ...state.colleges.map(c => ({ name: c.name, code: c.code, city: c.city.split('·')[0].trim(), state: c.city.split('·')[1]?.trim() || 'Tamil Nadu', acc: c.acc || 'NBA' }))
+        ].filter(i => !state.searchQuery || (i.name + ' ' + i.code + ' ' + i.city).toLowerCase().includes(state.searchQuery.toLowerCase()));
+
+        return `
+          <div class="bg-white border-b border-[#e2e8f0] px-4 py-3 flex items-center justify-between gap-2">
+            <div><div class="text-sm font-bold">Professor360</div><div class="text-[11px] text-[#475569]">Select Your Institution</div></div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleDarkMode()" class="w-8 h-8 rounded-full bg-[#f1f5f9] flex items-center justify-center text-xs" title="${state.darkMode ? 'Light Mode' : 'Dark Mode'}" aria-label="Toggle Dark Mode">${state.darkMode ? '☀️' : '🌙'}</button>
+              <button type="button" onclick="setTab('SUPER_ADMIN_LOGIN')" class="mdb-btn mdb-btn-secondary px-3 text-[11px]" style="min-height:30px">Super Admin</button>
+            </div>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="text-sm font-bold">Find your college or university</div>
+            ${kitSearch('instSearchInp', 'searchQuery', 'Search name, code, city...')}
+            <div class="space-y-2.5">
+              ${insts.length ? insts.map(inst => `
+                <div onclick='state.selectedInst=${JSON.stringify(inst)};setTab("LOGIN")' class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer hover:border-[#3D4FB8]">
+                  <div class="w-10 h-10 rounded-xl bg-[#eef2ff] text-[#1e3a8a] flex items-center justify-center font-bold">🏛</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-bold truncate">${inst.name}</div>
+                    <div class="text-[11px] text-[#475569]">Code: ${inst.code} · ${inst.city}, ${inst.state}</div>
+                    <div class="text-[10px] font-semibold text-[#0f766e]">Accreditation: ${inst.acc}</div>
+                  </div>
+                  <span class="text-[#94a3b8]">›</span>
+                </div>
+              `).join('') : `<div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 text-center text-xs text-[#5E6761]">No matching institutions found.</div>`}
+            </div>
+          </div>`;
+      }
+
+      if (state.role === 'FACULTY') {
+        const allActs = state.activities;
+        const cntAll = allActs.length;
+        const cntApp = allActs.filter(a => a.cat === 'APPROVED').length;
+        const cntPend = allActs.filter(a => a.cat === 'PENDING').length;
+        const cntCorr = allActs.filter(a => a.cat === 'CORRECTION').length;
+
+        if (state.tab === 'activities') {
+          const q = (state.activitySearch || '').trim().toLowerCase();
+          const filtered = allActs.filter(a => (state.activityFilter === 'ALL' || a.cat === state.activityFilter) && (!q || (a.title + a.meta).toLowerCase().includes(q)));
+          return topBar('My Academic Activities', 'Filter & Manage') + `
+            <div class="p-4 space-y-2.5">
+              ${kitSearch('actSearchInp', 'activitySearch', 'Search activities by title or type...')}
+              ${kitChips('actChips', state.activityFilter, [
+                { val: 'ALL', label: 'All', count: cntAll },
+                { val: 'APPROVED', label: 'Approved', count: cntApp, dot: '#3E9A72' },
+                { val: 'PENDING', label: 'Pending', count: cntPend, dot: '#F4C75B' },
+                { val: 'CORRECTION', label: 'Corr.', count: cntCorr, dot: '#D9474A' }
+              ], 'activityFilter')}
+              ${filtered.length ? filtered.map(a => `
+                <div onclick="${a.action}" class="bg-white border ${a.cat==='CORRECTION'?'border-[#fecdd3]':'border-[#e2e8f0]'} rounded-2xl p-3.5 space-y-2 cursor-pointer">
+                  <div class="flex justify-between gap-2"><span class="text-xs font-bold">${a.title}</span>${badge(a.status)}</div>
+                  <div class="text-[11px] text-[#475569]">${a.meta}</div>
+                  ${a.cert ? `<div class="text-[10px] text-[#3D4FB8] font-semibold">📄 ${a.cert}</div>` : ''}
+                  ${a.note ? `<div class="bg-[#fff1f2] text-[#e11d48] text-[11px] p-2 rounded-lg">${a.note}</div>` : ''}
+                </div>
+              `).join('') : `
+                <div class="bg-white border border-[#e2e8f0] rounded-2xl p-5 text-center text-xs text-[#5E6761] space-y-2">
+                  <div>No activities match your current filter/search.</div>
+                  ${kitBtn('Clear Filter', "captureJelly();state.activityFilter='ALL';state.activitySearch='';render()", 'secondary', 'px-4')}
+                </div>
+              `}
+            </div>`;
+        }
+        return topBar('Faculty Home', 'Artificial Intelligence · IRCE') + `
+          <div class="p-4 space-y-3">
+            ${kitBtn('+ Add Academic Activity', "openSub('ADD_ACTIVITY')", 'primary')}
+            <div class="grid grid-cols-2 gap-2.5">
+              ${kpiCard('Total Activities', String(cntAll), '#eef2ff', '#1e3a8a', "openActivitiesFiltered('ALL')")}
+              ${kpiCard('Approved', String(cntApp), '#ecfdf5', '#059669', "openActivitiesFiltered('APPROVED')")}
+              ${kpiCard('Pending Review', String(cntPend), '#fffbeb', '#d97706', "openActivitiesFiltered('PENDING')")}
+              ${kpiCard('Correction Req.', String(cntCorr), '#fff1f2', '#e11d48', "openActivitiesFiltered('CORRECTION')")}
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-xs font-bold">Recent Activities</span>
+              <button onclick="setTab('activities')" class="text-[11px] font-semibold text-[#1e3a8a]">View All</button>
+            </div>
+            <div onclick="openSub('ACTIVITY_TIMELINE')" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-1.5 cursor-pointer">
+              <div class="flex justify-between items-start gap-2"><span class="text-xs font-bold">${allActs[0]?.title || 'Recent Activity'}</span>${badge(allActs[0]?.status || 'PENDING_HOD')}</div>
+              <div class="text-[11px] text-[#475569]">Tap to view approval timeline</div>
+            </div>
+          </div>`;
+      }
+
+      if (state.role === 'INCHARGE' || state.role === 'HOD' || state.role === 'IQAC') {
+        if (state.tab === 'users' && state.role === 'IQAC') {
+          return topBar('User Management', 'HOD, In-charge & Faculty') + `
+            <div class="p-4 space-y-2.5">
+              ${kitBtn('+ Create HOD / In-charge / Faculty', "openSub('CREATE_USER')", 'primary')}
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="text-xs font-bold">Dr. S. Meenakshi</div><div class="text-[11px] text-[#475569]">hod.ai@irce.edu.in · AI & DS</div></div>
+                <span class="px-2 py-0.5 rounded bg-[#f5f3ff] text-[#7c3aed] text-[10px] font-bold">HOD</span>
+              </div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="text-xs font-bold">Prof. Arun V</div><div class="text-[11px] text-[#475569]">arun.it@irce.edu.in · IT</div></div>
+                <span class="px-2 py-0.5 rounded bg-[#eff6ff] text-[#2563eb] text-[10px] font-bold">In-charge</span>
+              </div>
+            </div>`;
+        }
+        if (state.tab === 'faculty') {
+          const nf = state.newFaculty;
+          return topBar('Department Faculty', `${state.profile.dept} · ${state.deptFaculty.length} Faculty`) + `
+            <div class="p-4 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2 bg-[#eef2ff] rounded-xl px-3 py-2 text-[11px] text-[#172554]">
+                <span>Manage ${state.role === 'HOD' ? 'your department faculty accounts' : 'assigned department faculty'}.</span>
+                ${state.role === 'HOD' ? kitBtn(state.showAddFaculty ? '✕ Close' : '+ Add Faculty', 'state.showAddFaculty=!state.showAddFaculty;state.facPwError="";render()', 'primary', 'shrink-0 px-3') : ''}
+              </div>
+              ${state.role === 'HOD' && state.showAddFaculty ? `
+                <div class="bg-white border-2 border-[#3D4FB8] rounded-2xl p-3.5 space-y-2">
+                  <div class="font-bold text-xs text-[#071D3A]">Add Department Faculty</div>
+                  <input value="${nf.name.replace(/"/g,'&quot;')}" oninput="state.newFaculty.name=this.value" placeholder="Full Name (e.g. Dr. Anand Raj)" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs" />
+                  <div class="grid grid-cols-2 gap-2">
+                    <input value="${nf.empId.replace(/"/g,'&quot;')}" oninput="state.newFaculty.empId=this.value" placeholder="Employee ID (FAC-2090)" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs" />
+                    <input value="${nf.email.replace(/"/g,'&quot;')}" oninput="state.newFaculty.email=this.value" placeholder="Official Email" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs" />
+                  </div>
+                  ${kitSelect('hodFacDesigSel', nf.desig, ['Assistant Professor', 'Associate Professor', 'Professor'], 'newFacultyDesig', false, 'setNewFacDesig')}
+                  <div>
+                    <input type="password" value="${nf.password.replace(/"/g,'&quot;')}" oninput="state.newFaculty.password=this.value;render()" placeholder="Initial Password (Strong policy)" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs" />
+                    ${pwRulesBadges(nf.password)}
+                  </div>
+                  ${state.facPwError ? `<div class="text-[11px] text-[#B83235] font-semibold bg-[#FBE4E3] rounded-xl px-2.5 py-1.5">${state.facPwError}</div>` : ''}
+                  ${kitBtn('Save &amp; Add Faculty', 'addDeptFaculty()', 'primary')}
+                </div>
+              ` : ''}
+              ${state.deptFaculty.map(fac => `
+                <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold truncate">${fac.name}</div>
+                    <div class="text-[11px] text-[#475569] truncate">${fac.desig} · ${fac.empId} · ${fac.acts} Activities</div>
+                    <div class="text-[10px] text-[#64748b] truncate">${fac.email}</div>
+                  </div>
+                  ${badge(fac.status)}
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        if (state.tab === 'reports') {
+          return topBar('Reports & Accreditation', state.role) + `
+            <div class="p-4 space-y-3 text-xs">
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2">
+                <div class="font-bold">Filters (No Pie Charts)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${kitSelect('repYearSel', state.repYearSel, ['AY 2026-27', 'AY 2025-26'], 'repYearSel')}
+                  ${kitSelect('repCatSel', state.repCatSel, ['All Categories', 'FDP', 'PUBLICATION', 'PATENT'], 'repCatSel')}
+                </div>
+                ${kitBtn('Generate PDF Report', 'openPdfReport()', 'primary')}
+              </div>
+              ${state.reportsHistory.map(rep => `
+                <div onclick="openPdfReport('${rep.title.replace(/'/g,"\\'")}')" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center gap-2 cursor-pointer hover:border-[#3D4FB8] transition-colors">
+                  <div class="min-w-0 pr-2"><div class="font-bold truncate">${rep.title}</div><div class="text-[11px] text-[#475569] truncate">${rep.meta}</div></div>
+                  <button type="button" onclick="event.stopPropagation();openPdfReport('${rep.title.replace(/'/g,"\\'")}')" class="mdb-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-[#EEF1FA] text-[#3D4FB8] border border-[#C6CEF2] hover:bg-[#3D4FB8] hover:text-white transition-colors" aria-label="Open ${rep.title}">${rep.status || 'READY'} · PDF</button>
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        const rows = state.verifyRows;
+        const cntV_Pend = rows.filter(r => r.status === 'PENDING').length;
+        const cntV_App = rows.filter(r => r.status === 'APPROVED').length;
+        const cntV_Corr = rows.filter(r => r.status === 'CORRECTION').length;
+
+        if (state.tab === 'verify') {
+          const q = (state.verifySearch || '').trim().toLowerCase();
+          const vis = rows.filter(r => (state.verifyFilter === 'ALL' || r.status === state.verifyFilter) && (!q || (r.title + r.fac).toLowerCase().includes(q)));
+          return topBar(state.role==='HOD'?'Pending Approvals':'Verification Queue', state.role) + `
+            <div class="p-4 space-y-2.5">
+              ${kitSearch('verSearchInp', 'verifySearch', 'Search title or faculty...')}
+              ${kitChips('verifyChips', state.verifyFilter, [
+                { val: 'PENDING', label: 'Pending', count: cntV_Pend, dot: '#F4C75B' },
+                { val: 'APPROVED', label: 'Verified', count: cntV_App, dot: '#3E9A72' },
+                { val: 'CORRECTION', label: 'Corr.', count: cntV_Corr, dot: '#D9474A' },
+                { val: 'ALL', label: 'All', count: rows.length }
+              ], 'verifyFilter')}
+              ${vis.length ? vis.map(r => {
+                const bk = r.status === 'PENDING' ? (state.role==='HOD'?'PENDING_HOD':state.role==='IQAC'?'PENDING_IQAC':'PENDING_INCHARGE') : r.badgeKey;
+                return `
+                  <div onclick="openVerifyItem('${r.id}')" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-1.5 cursor-pointer hover:border-[#3D4FB8]">
+                    <div class="flex justify-between gap-2"><span class="text-xs font-bold">${r.title}</span>${badge(bk)}</div>
+                    <div class="text-[11px] text-[#475569]">${r.fac}</div>
+                    ${r.remark ? `<div class="text-[10px] text-[#B83235]">Remark: ${r.remark}</div>` : ''}
+                  </div>`;
+              }).join('') : `<div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 text-center text-xs text-[#5E6761]">No items in this queue.</div>`}
+            </div>`;
+        }
+        const firstPend = rows.find(r => r.status === 'PENDING') || rows[0];
+        return topBar(`${state.role==='IQAC'?'IQAC':state.role==='HOD'?'HOD':'Dept. In-charge'} Dashboard`, 'Verification Workspace') + `
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              ${kpiCard(state.role==='HOD'?'Pending Approvals':'Pending Verify', String(cntV_Pend), '#fffbeb', '#d97706', "openQueueFiltered('PENDING')")}
+              ${kpiCard('Verified', String(cntV_App), '#ecfdf5', '#059669', "openQueueFiltered('APPROVED')")}
+              ${kpiCard('Corrections', String(cntV_Corr), '#fff1f2', '#e11d48', "openQueueFiltered('CORRECTION')")}
+              ${kpiCard('Faculty', String(state.deptFaculty.length), '#eef2ff', '#1e3a8a', state.role==='IQAC'?"setTab('users')":"setTab('faculty')")}
+            </div>
+            ${state.role==='IQAC' ? kitBtn('+ Create HOD / In-charge / Faculty', "openSub('CREATE_USER')", 'primary') : ''}
+            <div class="text-xs font-bold pt-1">${firstPend?.status==='PENDING' ? 'Pending Queue' : 'Recent Submission'}</div>
+            ${firstPend ? `
+              <div onclick="openVerifyItem('${firstPend.id}')" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-1.5 cursor-pointer">
+                <div class="flex justify-between"><span class="text-xs font-bold">${firstPend.title}</span>${badge(firstPend.status==='PENDING'?(state.role==='HOD'?'PENDING_HOD':state.role==='IQAC'?'PENDING_IQAC':'PENDING_INCHARGE'):firstPend.badgeKey)}</div>
+                <div class="text-[11px] text-[#475569]">Tap to review evidence & decide</div>
+              </div>
+            ` : ''}
+          </div>`;
+      }
+
+      if (state.role === 'MANAGEMENT') {
+        const stageSwitch = `
+          <div class="bg-[#eef2ff] px-4 py-2 flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-[#1e3a8a]">Onboarding Stage:</span>
+            <div class="flex gap-1">
+              ${[1,2,3].map(st => `<button onclick="state.mgmtStage=${st};render()" class="px-2 py-0.5 rounded font-bold ${state.mgmtStage===st?'bg-[#1e3a8a] text-white':'bg-white text-[#1e3a8a]'}">S${st}</button>`).join('')}
+            </div>
+          </div>`;
+        if (state.mgmtStage === 1) {
+          return topBar('Activate Subscription', 'Stage 1 · Subscription Required') + stageSwitch + `
+            <div class="p-4 space-y-3 text-xs">
+              <div class="bg-[#fffbeb] border border-[#fde68a] rounded-2xl p-3">Activate an institutional plan to unlock IQAC setup. Faculty are never charged individually.</div>
+              <div class="bg-[#eef2ff] border-2 border-[#1e3a8a] rounded-2xl p-4 space-y-1">
+                <div class="font-bold text-sm">Institutional Pro Plan</div>
+                <div class="text-base font-bold text-[#1e3a8a]">Backend-Configured Pricing</div>
+                <div class="text-[11px] text-[#475569]">✓ Unlimited Departments · ✓ NAAC/NBA Reports · ✓ Razorpay Ready</div>
+              </div>
+              <button onclick="state.mgmtStage=2;render()" class="w-full py-2.5 rounded-xl bg-[#1e3a8a] text-white font-bold">Complete Checkout → Stage 2</button>
+            </div>`;
+        }
+        if (state.mgmtStage === 2) {
+          return topBar('Create IQAC Coordinator', 'Stage 2 · One-Time Setup') + stageSwitch + `
+            <div class="p-4 space-y-3 text-xs">
+              <div class="bg-[#eef2ff] rounded-2xl p-3 text-[#172554]">Create exactly ONE IQAC Coordinator. This form disappears permanently after creation.</div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2.5">
+                <input value="Dr. R. Subramanian" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="IQAC-001" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="iqac@irce.edu.in" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <input value="+91 9876543210" class="w-full border border-[#cbd5e1] rounded-xl px-3 py-2" />
+                <button onclick="state.mgmtStage=3;render()" class="w-full py-2.5 rounded-xl bg-[#1e3a8a] text-white font-bold">Create IQAC Coordinator → Stage 3</button>
+              </div>
+            </div>`;
+        }
+        if (state.tab === 'depts') {
+          return topBar('Departments & Faculty', 'Institution Overview · Stage 3') + stageSwitch + `
+            <div class="p-4 space-y-2.5 text-xs">
+              <div class="grid grid-cols-2 gap-2.5">${kpiCard('Departments', '6')}${kpiCard('Total Faculty', '118', '#f0fdfa', '#0f766e')}</div>
+              ${[
+                ['Artificial Intelligence & DS', '24 Faculty · 84/90 Approved', '93%'],
+                ['Computer Science & Engg', '28 Faculty · 110/124 Approved', '89%'],
+                ['Information Technology', '22 Faculty · 76/88 Approved', '86%'],
+                ['Electronics & Comm.', '24 Faculty · 92/105 Approved', '88%']
+              ].map(([name, meta, pct]) => `
+                <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex justify-between font-bold"><span>${name}</span><span class="text-[#1e3a8a]">${pct}</span></div>
+                  <div class="text-[11px] text-[#475569]">${meta}</div>
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        if (state.tab === 'reports') {
+          return topBar('Institutional & IQAC Reports', 'Stage 3 · Management') + stageSwitch + `
+            <div class="p-4 space-y-3 text-xs">
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-4 space-y-2">
+                <div class="font-bold">Generate Institutional Report</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${kitSelect('mgmtYearSel', state.mgmtYearSel, ['AY 2026-27', 'AY 2025-26'], 'mgmtYearSel')}
+                  ${kitSelect('mgmtDeptSel', state.mgmtDeptSel, ['All Departments', 'AI & DS', 'CSE', 'IT', 'ECE'], 'mgmtDeptSel')}
+                </div>
+                ${kitBtn('Export Consolidated PDF', 'openPdfReport()', 'primary')}
+              </div>
+              <div onclick="openPdfReport('IQAC Annual Report 2026','AY 2026-27','All Departments')" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center gap-2 cursor-pointer hover:border-[#3D4FB8]">
+                <div class="min-w-0"><div class="font-bold truncate">IQAC Annual Report 2026</div><div class="text-[11px] text-[#475569]">6 Departments · Verified 412</div></div>
+                <button type="button" onclick="event.stopPropagation();openPdfReport('IQAC Annual Report 2026','AY 2026-27','All Departments')" class="mdb-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-[#E3F1E9] text-[#267553] border border-[#BDE3CF] hover:bg-[#267553] hover:text-white transition-colors">READY · PDF</button>
+              </div>
+            </div>`;
+        }
+        if (state.tab === 'billing') {
+          const bt = state.mgmtBillingTab || 'sub';
+          const tabs = kitSeg('mgmtBillingSeg', bt, [['sub','Subscription'],['payments','Payments'],['invoices','Invoices']], 'mgmtBillingTab');
+          let body = '';
+          if (bt === 'sub') {
+            body = `
+              <div class="bg-white border-2 border-[#3D4FB8] rounded-2xl p-4 space-y-2">
+                <div class="flex justify-between items-center"><span class="text-sm font-bold">Institutional Pro Plan</span>${badge('ACTIVE')}</div>
+                <div class="text-[11px] text-[#475569]">Valid until: 2027-08-31 · Auto-renewal ready</div>
+                <div class="text-[11px] text-[#0f172a]">✓ Unlimited Departments · ✓ NAAC/NBA Reports · ✓ Priority Support</div>
+                ${kitBtn('Renew / Upgrade Plan', "captureJelly();state.mgmtBillingTab='payments';render()", 'primary')}
+              </div>`;
+          } else if (bt === 'payments') {
+            body = `
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="font-bold">₹49,999 · Institutional Pro</div><div class="text-[11px] text-[#475569]">2026-09-01 · Razorpay UPI #pay_92K</div></div>
+                ${badge('APPROVED')}
+              </div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="font-bold">₹39,999 · Annual Renewal</div><div class="text-[11px] text-[#475569]">2025-09-01 · NetBanking #pay_41A</div></div>
+                ${badge('APPROVED')}
+              </div>`;
+          } else {
+            body = `
+              <div onclick="openPdfReport('GST Invoice · INV-P360-2026-042','AY 2026-27','₹49,999 · Pro Plan')" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center gap-2 cursor-pointer hover:border-[#3D4FB8]">
+                <div><div class="font-bold">INV-P360-2026-042</div><div class="text-[11px] text-[#475569]">PDF GST Invoice · ₹49,999</div></div>
+                ${kitBtn('Download', "event.stopPropagation();openPdfReport('GST Invoice · INV-P360-2026-042','AY 2026-27','₹49,999 · Pro Plan')", 'secondary', 'px-3 shrink-0')}
+              </div>`;
+          }
+          return topBar('Subscription & Billing', 'Institutional Account') + stageSwitch + `
+            <div class="p-4 space-y-3 text-xs">
+              ${tabs}
+              ${body}
+            </div>`;
+        }
+        return topBar('Management Overview', 'Stage 3 · Normal Interface') + stageSwitch + `
+          <div class="p-4 space-y-3">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+              <div><div class="text-xs font-bold">Institutional Subscription</div><div class="text-[11px] text-[#475569]">IQAC Setup Completed (Form Hidden)</div></div>
+              ${badge('ACTIVE')}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${kpiCard('Departments', '6')}
+              ${kpiCard('Total Faculty', '118', '#f0fdfa', '#0f766e')}
+              ${kpiCard('Verified Activities', '412', '#ecfdf5', '#059669')}
+              ${kpiCard('Pending Approval', '19', '#fffbeb', '#d97706')}
+            </div>
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-2">
+              <div class="flex justify-between text-xs"><span class="font-bold">AI & Data Science</span><span class="text-[#059669] font-semibold">84/90 Approved</span></div>
+              <div class="w-full bg-[#e2e8f0] h-1.5 rounded-full overflow-hidden"><div class="bg-[#059669] h-full w-[93%]"></div></div>
+            </div>
+          </div>`;
+      }
+
+      if (state.role === 'SUPER_ADMIN') {
+        if (state.tab === 'colleges') {
+          const colleges = state.colleges.filter(c => !state.collegeSearch || (c.name + c.code + c.city).toLowerCase().includes(state.collegeSearch.toLowerCase()));
+          const detail = state.selectedCollegeCode ? state.colleges.find(c => c.code === state.selectedCollegeCode) : null;
+          return topBar('Registered Colleges', `${state.colleges.length} Institutions · Privacy Active`) + `
+            <div class="p-4 space-y-2.5 text-xs">
+              <div class="flex gap-2 items-center">
+                <div class="flex-1 min-w-0">${kitSearch('saColSearch', 'collegeSearch', 'Search college or code...')}</div>
+                ${kitBtn('+ Register', "state.regStep=1;openSub('REGISTER_INST')", 'primary', 'shrink-0')}
+              </div>
+              ${detail ? `
+                <div class="bg-[#eef2ff] border border-[#c7d2fe] rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex justify-between items-center"><span class="font-bold text-[#172554]">${detail.name}</span><button onclick="state.selectedCollegeCode=null;render()" class="text-[#3D4FB8] font-bold">✕ Close</button></div>
+                  <div class="text-[11px] text-[#1e293b]">Code: ${detail.code} · Plan: ${detail.plan} · ${detail.depts} Registered Depts</div>
+                  <div class="text-[10px] text-[#475569]">🛡 Academic activities &amp; faculty evidence remain hidden from Super Admin.</div>
+                </div>
+              ` : ''}
+              ${colleges.map(c => `
+                <div onclick="state.selectedCollegeCode='${c.code}';render()" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center cursor-pointer hover:border-[#3D4FB8]">
+                  <div><div class="font-bold">${c.name}</div><div class="text-[11px] text-[#475569]">Code: ${c.code} · ${c.city}</div></div>
+                  ${badge(c.status)}
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        if (state.tab === 'subs') {
+          const stTab = state.saBillingTab || 'subs';
+          const tabs = kitSeg('saBillingSeg', stTab, [['subs','Subscriptions'],['plans','Plans'],['payments','Payments']], 'saBillingTab');
+          let content = '';
+          if (stTab === 'subs') {
+            content = `
+              <div class="grid grid-cols-2 gap-2.5">${kpiCard('Active Subs','19','#ecfdf5','#059669')}${kpiCard('Expiring Soon','3','#fffbeb','#d97706')}</div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="font-bold">IRC college of engineering</div><div class="text-[11px] text-[#475569]">Institutional Pro · Renews 2027-08-31</div></div>
+                ${badge('ACTIVE')}
+              </div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="font-bold">Bharath Polytechnic</div><div class="text-[11px] text-[#475569]">Starter Annual · Payment Pending</div></div>
+                ${badge('PENDING_INCHARGE')}
+              </div>`;
+          } else if (stTab === 'plans') {
+            content = `
+              <div class="bg-white border-2 border-[#3D4FB8] rounded-2xl p-3.5 space-y-1">
+                <div class="flex justify-between"><span class="font-bold">Institutional Pro</span><span class="font-bold text-[#3D4FB8]">₹49,999/yr</span></div>
+                <div class="text-[11px] text-[#475569]">Unlimited Depts · IQAC + NAAC/NBA Automation</div>
+              </div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 space-y-1">
+                <div class="flex justify-between"><span class="font-bold">Starter Annual</span><span class="font-bold text-[#3D4FB8]">₹24,999/yr</span></div>
+                <div class="text-[11px] text-[#475569]">Up to 5 Departments · Core IQAC Verification</div>
+              </div>
+              ${kitBtn('+ Create / Edit Subscription Plan', '', 'primary')}`;
+          } else {
+            content = `
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="font-bold">IRC Engineering · ₹49,999</div><div class="text-[11px] text-[#475569]">2026-09-01 · Verified Settlement</div></div>
+                ${badge('APPROVED')}
+              </div>
+              <div class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center">
+                <div><div class="font-bold">St. Xavier Arts · ₹79,999</div><div class="text-[11px] text-[#475569]">2026-08-22 · NEFT Cleared</div></div>
+                ${badge('APPROVED')}
+              </div>`;
+          }
+          return topBar('Billing & Subscriptions', 'Platform Revenue & Plans') + `
+            <div class="p-4 space-y-3 text-xs">
+              ${tabs}
+              ${content}
+            </div>`;
+        }
+        return topBar('Platform Administration', 'Super Admin Console') + `
+          <div class="p-4 space-y-3">
+            <div class="bg-[#eef2ff] border border-[#c7d2fe] rounded-2xl p-3 text-[11px] text-[#172554]">
+              🛡 Privacy Enforced: Faculty academic activities, certificates, and institutional reports are hidden from Super Admin.
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${kpiCard('Registered Colleges', String(state.colleges.length))}
+              ${kpiCard('Active Subs', String(state.colleges.filter(c=>c.status==='ACTIVE').length), '#ecfdf5', '#059669')}
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${kitBtn('🏛 View Colleges', "setTab('colleges')", 'secondary')}
+              ${kitBtn('💳 Billing & Plans', "setTab('subs')", 'secondary')}
+            </div>
+            ${kitBtn('+ Register New Institution (4-Step)', "state.regStep=1;openSub('REGISTER_INST')", 'primary')}
+            <div onclick="setTab('colleges')" class="bg-white border border-[#e2e8f0] rounded-2xl p-3.5 flex justify-between items-center cursor-pointer">
+              <div><div class="text-xs font-bold">${state.colleges[0]?.name}</div><div class="text-[11px] text-[#475569]">Code: ${state.colleges[0]?.code} · ${state.colleges[0]?.city}</div></div>
+              ${badge(state.colleges[0]?.status || 'ACTIVE')}
+            </div>
+          </div>`;
+      }
+      return '';
+    }
+
+    function renderBottomNav() {
+      if (state.role === 'AUTH') return '';
+      const tabsByRole = {
+        FACULTY: [['home','🏠','Home'],['activities','📁','Activities'],['ADD','➕','Add'],['alerts','🔔','Alerts'],['PROFILE','👤','Profile']],
+        INCHARGE: [['home','🏠','Home'],['verify','✓','Verify'],['faculty','👥','Faculty'],['reports','📊','Reports'],['PROFILE','👤','Profile']],
+        HOD: [['home','🏠','Home'],['verify','✓','Approvals'],['faculty','👥','Faculty'],['reports','📊','Reports'],['PROFILE','👤','Profile']],
+        IQAC: [['home','🏠','Home'],['verify','✓','Verify'],['users','➕','Users'],['reports','📊','Reports'],['PROFILE','👤','Profile']],
+        MANAGEMENT: [['home','🏠','Overview'],['depts','🏛','Depts'],['reports','📊','Reports'],['billing','💳','Billing'],['PROFILE','👤','Profile']],
+        SUPER_ADMIN: [['home','🏠','Home'],['colleges','🏛','Colleges'],['subs','💳','Billing'],['PROFILE','👤','Profile']]
+      };
+      const items = tabsByRole[state.role] || [];
+      return `<div class="mdb-jelly-bar w-full flex items-center py-0.5" data-jelly-group="phoneNav">
+        <span class="mdb-jelly-bar__pill" data-highlight></span>
+        ${items.map(([id, ico, lbl]) => {
+          const active = (id === 'ADD' && state.subScreen === 'ADD_ACTIVITY')
+            || (id === 'PROFILE' && (state.subScreen === 'PROFILE' || state.tab === 'profile'))
+            || (id === 'alerts' && state.subScreen === 'NOTIFICATIONS')
+            || (!state.subScreen && state.tab === id);
+          const click = id === 'ADD'
+            ? `captureJelly();state.uiState='DEFAULT';openSub('ADD_ACTIVITY')`
+            : id === 'PROFILE'
+              ? `captureJelly();state.uiState='DEFAULT';openSub('PROFILE')`
+              : id === 'alerts'
+                ? `captureJelly();state.uiState='DEFAULT';openSub('NOTIFICATIONS')`
+                : `captureJelly();state.uiState='DEFAULT';state.subScreen=null;setTab('${id}')`;
+          const avatarIco = (id === 'PROFILE')
+            ? `<span class="w-5 h-5 rounded-full inline-flex items-center justify-center overflow-hidden text-[10px] font-bold border ${active ? 'border-[#3D4FB8] bg-[#EEF1FA] text-[#3D4FB8]' : 'border-black/15 bg-[#F4F6F3] text-[#151A17]'}">${state.profile.avatarUrl ? `<img src="${state.profile.avatarUrl}" alt="Profile DP" class="w-full h-full object-cover" />` : (state.profile.name||'P')[0].toUpperCase()}</span>`
+            : `<span class="text-sm leading-none">${ico}</span>`;
+          return `
+            <button type="button" aria-selected="${active}" onclick="${click}" class="flex-1 min-w-0 flex flex-col items-center justify-center py-1 rounded-xl transition-colors ${active ? 'text-[#1e3a8a] font-bold' : 'text-[#475569]'}">
+              ${avatarIco}
+              <span class="text-[10px] mt-0.5 truncate">${lbl}</span>
+            </button>`;
+        }).join('')}
+      </div>`;
+    }
+
+    function render() {
+      // Role Buttons
+      const rBox = document.getElementById('roleButtons');
+      rBox.classList.add('mdb-jelly-bar');
+      rBox.setAttribute('data-jelly-group', 'roleButtons');
+      rBox.innerHTML = `<span class="mdb-jelly-bar__pill" data-highlight></span>` + ROLES.map(r => `
+        <button type="button" aria-selected="${state.role===r.id}" onclick="captureJelly();setRole('${r.id}')" class="text-left px-3 py-2 rounded-xl border text-xs transition ${state.role===r.id ? 'border-[#3D4FB8] text-[#1e3a8a] font-semibold bg-transparent' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]'}">
+          ${r.label}
+        </button>`).join('');
+
+      // Quick Screen Jump
+      const quickMap = {
+        AUTH: [['INST_SELECT','Institution Select'],['LOGIN','Login'],['SUPER_ADMIN_LOGIN','Super Admin Login'],['SPLASH','Splash']],
+        FACULTY: [['TAB:home','Dashboard'],['TAB:activities','My Activities'],['SUB:ADD_ACTIVITY','Add + Evidence'],['SUB:ACTIVITY_TIMELINE','Timeline']],
+        INCHARGE: [['TAB:home','Dashboard'],['TAB:verify','Verify Queue'],['TAB:faculty','Faculty'],['SUB:VERIFICATION_DETAIL','Review Detail'],['TAB:reports','Reports']],
+        HOD: [['TAB:home','Dashboard'],['TAB:verify','Approvals'],['TAB:faculty','Faculty'],['SUB:VERIFICATION_DETAIL','Approve Detail'],['TAB:reports','Reports']],
+        IQAC: [['TAB:home','Dashboard'],['TAB:verify','Verify Queue'],['TAB:users','Users List'],['SUB:CREATE_USER','Create User'],['TAB:reports','Reports']],
+        MANAGEMENT: [['MGMT:1','Stage 1: Plans'],['MGMT:2','Stage 2: IQAC Setup'],['MGMT:3','Stage 3: Overview'],['TAB:depts','Depts'],['TAB:reports','Reports'],['TAB:billing','Billing']],
+        SUPER_ADMIN: [['TAB:home','Dashboard'],['TAB:colleges','Colleges'],['TAB:subs','Billing & Plans'],['SUB:REGISTER_INST','4-Step Onboarding']]
+      };
+      const subBox = document.getElementById('subScreenButtons');
+      subBox.classList.add('mdb-jelly-bar');
+      subBox.setAttribute('data-jelly-group', 'subScreenButtons');
+      subBox.innerHTML = `<span class="mdb-jelly-bar__pill" data-highlight></span>` + (quickMap[state.role] || []).map(([code, lbl]) => {
+        const isSel = (code.startsWith('TAB:') && !state.subScreen && state.tab === code.slice(4)) || (code.startsWith('SUB:') && state.subScreen === code.slice(4)) || (code.startsWith('MGMT:') && state.mgmtStage === Number(code.slice(5)));
+        return `<button type="button" aria-selected="${isSel}" onclick="captureJelly();jumpTo('${code}')" class="px-2.5 py-1 rounded-lg border text-xs transition ${isSel ? 'border-[#3D4FB8] text-[#1e3a8a] font-semibold bg-transparent' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">${lbl}</button>`;
+      }).join('');
+
+      // State Buttons
+      const sBox = document.getElementById('stateButtons');
+      sBox.classList.add('mdb-jelly-bar');
+      sBox.setAttribute('data-jelly-group', 'stateButtons');
+      sBox.innerHTML = `<span class="mdb-jelly-bar__pill" data-highlight></span>` + UI_STATES.map(s => `
+        <button type="button" aria-selected="${state.uiState===s}" onclick="captureJelly();state.uiState='${s}';render()" class="px-2 py-1 rounded-lg border text-xs transition ${state.uiState===s ? 'border-[#3D4FB8] text-[#1e3a8a] font-semibold bg-transparent' : 'border-[var(--border)] bg-[var(--background)]'}">${s.replace('_',' ')}</button>
+      `).join('');
+
+      const activeRole = ROLES.find(r => r.id === state.role);
+      document.getElementById('screenMeta').innerHTML = `
+        <div><strong>Role:</strong> ${activeRole.label}</div>
+        <div><strong>Scope:</strong> ${activeRole.desc}</div>
+        <div><strong>Backend:</strong> <code class="font-mono">professor360-qa-backend.vercel.app/api/v1/</code></div>
+      `;
+
+      const overlay = renderUiOverlay();
+      const sub = renderSubScreen();
+      const toastHtml = state.toastMsg ? `<div class="sticky top-2 z-40 mx-3 mt-2 px-3 py-2 rounded-full bg-[#151A17] text-white text-[11px] font-semibold shadow-lg flex items-center justify-between gap-2"><span>✓ ${state.toastMsg}</span><button type="button" onclick="state.toastMsg='';render()" class="text-white/70">✕</button></div>` : '';
+      const pb = document.getElementById('phoneBody');
+      pb.classList.toggle('p360-dark', !!state.darkMode);
+      pb.innerHTML = (overlay || sub || renderRoleContent()) + toastHtml;
+      const pnav = document.getElementById('phoneBottomNav');
+      pnav.classList.toggle('p360-dark', !!state.darkMode);
+      pnav.innerHTML = renderBottomNav();
+      pnav.style.display = (state.role === 'AUTH') ? 'none' : 'flex';
+      renderModal();
+      playJelly();
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => playJelly());
+    }
+
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('load', () => { playJelly(); setTimeout(playJelly, 120); });
+      window.addEventListener('resize', playJelly);
+    }
+
+    window.jumpTo = function(code) {
+      state.uiState = 'DEFAULT';
+      if (code.startsWith('TAB:')) { state.subScreen = null; state.tab = code.slice(4); }
+      else if (code.startsWith('SUB:')) { state.subScreen = code.slice(4); }
+      else if (code.startsWith('MGMT:')) { state.subScreen = null; state.mgmtStage = Number(code.slice(5)); }
+      else { state.subScreen = null; state.tab = code; }
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>

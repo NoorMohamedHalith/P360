@@ -1,0 +1,267 @@
+package com.professor360.app.core.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.professor360.app.Professor360App
+import com.professor360.app.core.model.*
+import com.professor360.app.core.network.NetworkModule
+import com.professor360.app.core.network.UiResult
+import com.professor360.app.core.network.safeApiCall
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+enum class AppStartDestination {
+    SPLASH,
+    INSTITUTION_SELECTION,
+    LOGIN,
+    MANAGEMENT_SUBSCRIPTION_GATE,
+    MANAGEMENT_IQAC_SETUP_GATE,
+    ROLE_HOME
+}
+
+data class SessionUiState(
+    val isInitializing: Boolean = true,
+    val isOnline: Boolean = true,
+    val startDestination: AppStartDestination = AppStartDestination.SPLASH,
+    val user: UserDto? = null,
+    val selectedInstitution: InstitutionDto? = null,
+    val unreadNotifications: Int = 0,
+    val sessionExpired: Boolean = false,
+    val managementSubscription: SubscriptionDto? = null,
+    val iqacExistsForCollege: Boolean = false
+)
+
+class AppStateViewModel(application: Application) : AndroidViewModel(application) {
+    private val container = (application as Professor360App).container
+    val api = container.api
+    val tokenManager = container.tokenManager
+
+    private val _sessionState = MutableStateFlow(SessionUiState())
+    val sessionState: StateFlow<SessionUiState> = _sessionState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            container.connectivityObserver.isOnlineFlow.collect { online ->
+                _sessionState.update { it.copy(isOnline = online) }
+            }
+        }
+        viewModelScope.launch {
+            NetworkModule.sessionExpiredEvents.collect {
+                _sessionState.update { it.copy(sessionExpired = true, user = null) }
+            }
+        }
+        bootstrapSession()
+    }
+
+    fun bootstrapSession() {
+        viewModelScope.launch {
+            _sessionState.update { it.copy(isInitializing = true) }
+            val savedInst = tokenManager.institutionFlow.first()
+            val savedToken = tokenManager.getAccessToken()
+            val savedUser = tokenManager.userFlow.first()
+
+            if (savedToken.isNullOrBlank()) {
+                _sessionState.update {
+                    it.copy(
+                        isInitializing = false,
+                        selectedInstitution = savedInst,
+                        startDestination = if (savedInst != null) AppStartDestination.LOGIN else AppStartDestination.INSTITUTION_SELECTION
+                    )
+                }
+                return@launch
+            }
+
+            when (val meResult = safeApiCall { api.getMe() }) {
+                is UiResult.Success -> {
+                    tokenManager.saveUser(meResult.data)
+                    resolvePostLoginDestination(meResult.data, savedInst)
+                }
+                is UiResult.Error -> {
+                    if (meResult.isSessionExpired) {
+                        tokenManager.clearAuth()
+                        _sessionState.update {
+                            it.copy(
+                                isInitializing = false,
+                                user = null,
+                                selectedInstitution = savedInst,
+                                startDestination = AppStartDestination.INSTITUTION_SELECTION
+                            )
+                        }
+                    } else if (savedUser != null) {
+                        // Offline fallback to cached user so user sees offline banners inside app
+                        resolvePostLoginDestination(savedUser, savedInst)
+                    } else {
+                        _sessionState.update {
+                            it.copy(
+                                isInitializing = false,
+                                selectedInstitution = savedInst,
+                                startDestination = AppStartDestination.INSTITUTION_SELECTION
+                            )
+                        }
+                    }
+                }
+                UiResult.Loading -> Unit
+            }
+        }
+    }
+
+    fun selectInstitution(institution: InstitutionDto) {
+        viewModelScope.launch {
+            tokenManager.saveInstitution(institution)
+            _sessionState.update { it.copy(selectedInstitution = institution) }
+        }
+    }
+
+    fun clearInstitution() {
+        viewModelScope.launch {
+            tokenManager.saveInstitution(null)
+            _sessionState.update { it.copy(selectedInstitution = null) }
+        }
+    }
+
+    suspend fun login(
+        email: String,
+        password: String,
+        isSuperAdmin: Boolean
+    ): UiResult<UserDto> {
+        val institution = _sessionState.value.selectedInstitution
+        val req = LoginRequest(
+            email = email.trim(),
+            password = password,
+            collegeId = if (isSuperAdmin) null else institution?.id,
+            isSuperAdmin = if (isSuperAdmin) true else null
+        )
+        return when (val result = safeApiCall { api.login(req) }) {
+            is UiResult.Success -> {
+                val resp = result.data
+                val user = resp.user ?: when (val me = safeApiCall { api.getMe() }) {
+                    is UiResult.Success -> me.data
+                    else -> UserDto(email = email, role = if (isSuperAdmin) "SUPER_ADMIN" else "FACULTY")
+                }
+                tokenManager.saveSession(resp.access, resp.refresh, user)
+                resolvePostLoginDestination(user, institution)
+                UiResult.Success(user)
+            }
+            is UiResult.Error -> result
+            UiResult.Loading -> UiResult.Loading
+        }
+    }
+
+    private suspend fun resolvePostLoginDestination(user: UserDto, institution: InstitutionDto?) {
+        refreshUnreadCount()
+        if (user.roleEnum == UserRole.COLLEGE_MANAGEMENT) {
+            val subResult = safeApiCall { api.getCurrentSubscription(user.collegeId) }
+            val sub = (subResult as? UiResult.Success)?.data
+            val isSubActive = sub?.status.equals("ACTIVE", ignoreCase = true) ||
+                sub?.status.equals("TRIAL", ignoreCase = true)
+
+            if (!isSubActive && subResult is UiResult.Success) {
+                _sessionState.update {
+                    it.copy(
+                        isInitializing = false,
+                        user = user,
+                        selectedInstitution = institution,
+                        managementSubscription = sub,
+                        startDestination = AppStartDestination.MANAGEMENT_SUBSCRIPTION_GATE
+                    )
+                }
+                return
+            }
+
+            // Stage 2: Check if exactly one IQAC Coordinator has already been created
+            val cachedIqacCreated = tokenManager.iqacCreatedFlow.first()
+            val iqacUsersResult = safeApiCall { api.getUsers(role = "IQAC") }
+            val iqacExists = cachedIqacCreated ||
+                ((iqacUsersResult as? UiResult.Success)?.data?.results?.isNotEmpty() == true)
+
+            if (iqacExists && !cachedIqacCreated) {
+                tokenManager.markIqacCreated(true)
+            }
+
+            val dest = if (!iqacExists && iqacUsersResult is UiResult.Success) {
+                AppStartDestination.MANAGEMENT_IQAC_SETUP_GATE
+            } else {
+                AppStartDestination.ROLE_HOME
+            }
+
+            _sessionState.update {
+                it.copy(
+                    isInitializing = false,
+                    user = user,
+                    selectedInstitution = institution,
+                    managementSubscription = sub,
+                    iqacExistsForCollege = iqacExists,
+                    startDestination = dest
+                )
+            }
+        } else {
+            _sessionState.update {
+                it.copy(
+                    isInitializing = false,
+                    user = user,
+                    selectedInstitution = institution,
+                    startDestination = AppStartDestination.ROLE_HOME
+                )
+            }
+        }
+    }
+
+    fun onManagementSubscriptionActivated(sub: SubscriptionDto?) {
+        viewModelScope.launch {
+            val iqacUsersResult = safeApiCall { api.getUsers(role = "IQAC") }
+            val iqacExists = tokenManager.iqacCreatedFlow.first() ||
+                ((iqacUsersResult as? UiResult.Success)?.data?.results?.isNotEmpty() == true)
+            _sessionState.update {
+                it.copy(
+                    managementSubscription = sub,
+                    iqacExistsForCollege = iqacExists,
+                    startDestination = if (iqacExists) AppStartDestination.ROLE_HOME else AppStartDestination.MANAGEMENT_IQAC_SETUP_GATE
+                )
+            }
+        }
+    }
+
+    fun onManagementIqacCreated() {
+        viewModelScope.launch {
+            tokenManager.markIqacCreated(true)
+            _sessionState.update {
+                it.copy(
+                    iqacExistsForCollege = true,
+                    startDestination = AppStartDestination.ROLE_HOME
+                )
+            }
+        }
+    }
+
+    fun refreshUnreadCount() {
+        viewModelScope.launch {
+            val res = safeApiCall { api.getUnreadCount() }
+            if (res is UiResult.Success) {
+                _sessionState.update { it.copy(unreadNotifications = res.data.unreadCount) }
+            }
+        }
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            tokenManager.clearAuth()
+            _sessionState.update {
+                it.copy(
+                    user = null,
+                    unreadNotifications = 0,
+                    sessionExpired = false,
+                    startDestination = if (it.selectedInstitution != null) {
+                        AppStartDestination.LOGIN
+                    } else {
+                        AppStartDestination.INSTITUTION_SELECTION
+                    }
+                )
+            }
+        }
+    }
+
+    fun dismissSessionExpired() {
+        logout()
+    }
+}
