@@ -1,11 +1,11 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
+  "versionCode": 6,
+  "versionName": "1.0.5",
   "packageName": "com.professor360.app",
-  "apkUrl": "https://github.com/NoorMohamedHalith/P360/releases/download/v1.0.4/Professor360-v1.0.4.apk",
-  "sha256": "4b246996748b8c644c7092137042fdf92c1ccdb1d1ccf3a72e0a9c2389d4c868",
+  "apkUrl": "https://github.com/NoorMohamedHalith/P360/releases/download/v1.0.5/Professor360-v1.0.5.apk",
+  "sha256": "ce97a8aaee23bdd3f655b10d6bfb90cdc0abf385e106f1700416ad8ce5579cb1",
   "fileSize": 2111153,
-  "releaseDate": "2026-12-03T13:55:30Z",
-  "releaseNotes": "Bump to v1.0.4 (versionCode 5) and guard against existing GitHub Release tags",
+  "releaseDate": "2026-12-03T14:01:18Z",
+  "releaseNotes": "chore: update latest-version.json to v1.0.4 [skip ci]",
   "mandatory": false
 }
