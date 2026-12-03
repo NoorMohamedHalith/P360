@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.0.1",
+  "versionCode": 3,
+  "versionName": "1.0.2",
   "apkUrl": "https://raw.githubusercontent.com/NoorMohamedHalith/P360/main/apk/Professor360-v1.0.0.apk",
-  "notes": "Direct GitHub auto-update support, IFET College of Engineering + 4 Tamil Nadu sample colleges, 1-tap Preview Role login & Role Switcher, and clickable subscription validity details.",
+  "notes": "Fixed Dark Mode text and surface contrast across all screens so dark text turns crisp white, plus IFET + Tamil Nadu sample colleges and GitHub OTA updates.",
   "mandatory": false
 }

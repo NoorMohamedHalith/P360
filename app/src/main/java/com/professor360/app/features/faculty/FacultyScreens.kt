@@ -61,7 +61,7 @@ fun FacultyDashboardScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Faculty Home",
@@ -222,7 +222,7 @@ fun MyActivitiesScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "My Academic Activities",
@@ -302,7 +302,7 @@ private fun ActivityCardItem(act: ActivityDto, onClick: () -> Unit) {
                 Text(act.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text("${act.activityType} • ${act.organizer ?: "Organizer"}", style = MaterialTheme.typography.bodySmall)
                 if (!act.startDate.isNullOrBlank()) {
-                    Text("Date: ${act.startDate}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                    Text("Date: ${act.startDate}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.width(8.dp))
@@ -396,7 +396,7 @@ fun AddEditActivityScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = if (existingActivity == null) "Add Academic Activity" else "Edit & Resubmit",
@@ -562,7 +562,7 @@ fun ActivityDetailScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Submission Details", onBack = onBack) }
     ) { padding ->
         Column(
@@ -574,7 +574,7 @@ fun ActivityDetailScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(activity.title, style = MaterialTheme.typography.titleLarge)
                 Text("${activity.activityType} • ${activity.organizer ?: "—"}", style = MaterialTheme.typography.bodyMedium)
-                HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
                 Text("Start Date: ${activity.startDate ?: "—"}", style = MaterialTheme.typography.bodySmall)
                 Text("End Date: ${activity.endDate ?: "—"}", style = MaterialTheme.typography.bodySmall)
                 Text("Certificate No: ${activity.certificateNumber ?: "—"}", style = MaterialTheme.typography.bodySmall)

@@ -130,12 +130,12 @@ fun MdbJellyCheckbox(
                     brush = if (checked) {
                         Brush.verticalGradient(listOf(IndigoAccent, IndigoAccentDeep))
                     } else {
-                        Brush.verticalGradient(listOf(SurfaceWhite, SurfaceWhite))
+                        Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surface))
                     }
                 )
                 .border(
                     width = 1.5.dp,
-                    color = if (checked) Color.Transparent else ControlRing,
+                    color = if (checked) Color.Transparent else MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(P360Spacing.radiusXs)
                 )
                 .alpha(if (enabled) 1f else 0.55f),
@@ -163,7 +163,7 @@ fun MdbJellyCheckbox(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (enabled) TextPrimary else TextMuted
+                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -184,7 +184,7 @@ fun MdbJellySwitch(
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val trackColor by animateColorAsState(
-        targetValue = if (checked) TealSecondary else ControlRing,
+        targetValue = if (checked) TealSecondary else MaterialTheme.colorScheme.outline,
         animationSpec = tween(220),
         label = "jellySwitchTrack"
     )
@@ -238,7 +238,7 @@ fun MdbCountUp(
     targetValue: Int,
     modifier: Modifier = Modifier,
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleLarge,
-    color: Color = TextPrimary
+    color: Color = MaterialTheme.colorScheme.onSurface
 ) {
     var startCount by remember { mutableIntStateOf(0) }
     LaunchedEffect(targetValue) {
@@ -371,7 +371,7 @@ fun MdbSkeletonLoadingDashboard(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 340.dp)
-            .background(BackgroundNeutral)
+            .background(MaterialTheme.colorScheme.background)
             .padding(P360Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -382,7 +382,7 @@ fun MdbSkeletonLoadingDashboard(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(P360Spacing.cardRadius),
-                    color = SurfaceWhite
+                    color = MaterialTheme.colorScheme.surface
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
@@ -403,7 +403,7 @@ fun MdbSkeletonLoadingDashboard(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(P360Spacing.cardRadius),
-                color = SurfaceWhite
+                color = MaterialTheme.colorScheme.surface
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -426,12 +426,12 @@ fun MdbSkeletonLoadingDashboard(
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Surface(
                 shape = RoundedCornerShape(999.dp),
-                color = IndigoSoft
+                color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
                     text = message,
                     style = MaterialTheme.typography.labelMedium,
-                    color = IndigoAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
@@ -483,11 +483,12 @@ fun MdbErrorPage(
         label = "epCopyAlpha"
     )
 
+    val dotBaseColor = MaterialTheme.colorScheme.onSurface
     Box(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 380.dp)
-            .background(BackgroundNeutral),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         // Radial dot grid matching .mdb-ep::before
@@ -504,7 +505,7 @@ fun MdbErrorPage(
                     val falloff = (1f - (dist / maxR)).coerceIn(0f, 1f)
                     if (falloff > 0.04f) {
                         drawCircle(
-                            color = TextPrimary.copy(alpha = 0.12f * falloff),
+                            color = dotBaseColor.copy(alpha = 0.12f * falloff),
                             radius = 1.3.dp.toPx(),
                             center = Offset(x, y)
                         )
@@ -531,7 +532,7 @@ fun MdbErrorPage(
                         text = digitLeft,
                         fontSize = 72.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.graphicsLayer { translationY = dropLeft }
                     )
                     MdbAnimatedMotifGlyph(
@@ -544,7 +545,7 @@ fun MdbErrorPage(
                         text = digitRight,
                         fontSize = 72.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.graphicsLayer { translationY = dropRight }
                     )
                 }
@@ -586,14 +587,14 @@ fun MdbErrorPage(
                     text = title,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
 
@@ -619,20 +620,20 @@ fun MdbErrorPage(
                     Spacer(Modifier.height(18.dp))
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = SurfaceWhite.copy(alpha = 0.85f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle)
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Reference", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                            Text("Reference", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 reference,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontFamily = FontFamily.Monospace,
-                                color = TextPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -874,7 +875,7 @@ fun MdbFilterChips(
                         .width(with(density) { pillW.toDp() })
                         .height(34.dp)
                         .clip(CircleShape)
-                        .background(TextPrimary)
+                        .background(MaterialTheme.colorScheme.primary)
                 )
             }
             Row(
@@ -891,9 +892,9 @@ fun MdbFilterChips(
                         label = "chipPress"
                     )
 
-                    val bg = if (selected && pillW <= 1f) TextPrimary else if (selected) Color.Transparent else SurfaceWhite
-                    val fg = if (selected) SurfaceWhite else TextPrimary
-                    val countFg = if (selected) SurfaceWhite.copy(alpha = 0.72f) else TextSecondary
+                    val bg = if (selected && pillW <= 1f) MaterialTheme.colorScheme.primary else if (selected) Color.Transparent else MaterialTheme.colorScheme.surface
+                    val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                    val countFg = if (selected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
 
                     Box(
                         modifier = Modifier
@@ -909,7 +910,7 @@ fun MdbFilterChips(
                             .background(bg)
                             .border(
                                 width = if (selected) 0.dp else 1.dp,
-                                color = if (selected) Color.Transparent else ControlRing,
+                                color = if (selected) Color.Transparent else MaterialTheme.colorScheme.outline,
                                 shape = CircleShape
                             )
                             .clickable(
@@ -971,7 +972,7 @@ fun MdbSearchBar(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bg by animateColorAsState(
-        targetValue = if (focused) SurfaceWhite else SurfaceMuted,
+        targetValue = if (focused) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
         animationSpec = tween(180),
         label = "searchBg"
     )
@@ -984,7 +985,7 @@ fun MdbSearchBar(
         color = bg,
         border = BorderStroke(
             width = if (focused) 1.5.dp else 1.dp,
-            color = if (focused) IndigoAccent else ControlRing
+            color = if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
         )
     ) {
         Row(
@@ -997,7 +998,7 @@ fun MdbSearchBar(
             Icon(
                 imageVector = Icons.Rounded.Search,
                 contentDescription = null,
-                tint = TextSecondary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -1005,7 +1006,7 @@ fun MdbSearchBar(
                     Text(
                         text = placeholder,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
                 }
@@ -1014,8 +1015,8 @@ fun MdbSearchBar(
                     onValueChange = onValueChange,
                     singleLine = true,
                     interactionSource = interaction,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary),
-                    cursorBrush = SolidColor(IndigoAccent),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -1027,7 +1028,7 @@ fun MdbSearchBar(
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = "Clear search",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -1064,8 +1065,8 @@ fun MdbSegmentedTabs(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = CircleShape,
-        color = SurfaceMuted,
-        border = BorderStroke(1.dp, ControlRing)
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Box(modifier = Modifier.padding(3.dp)) {
             if (pillW > 1f) {
@@ -1075,7 +1076,7 @@ fun MdbSegmentedTabs(
                         .width(with(density) { pillW.toDp() })
                         .height(34.dp)
                         .clip(CircleShape)
-                        .background(TextPrimary)
+                        .background(MaterialTheme.colorScheme.primary)
                 )
             }
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -1101,7 +1102,7 @@ fun MdbSegmentedTabs(
                             text = label,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) SurfaceWhite else TextSecondary,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )
                     }
@@ -1146,7 +1147,7 @@ fun MdbDateRangeScheduleField(
         Text(
             text = "Start Date, End Date & Scheduled Time",
             style = MaterialTheme.typography.labelMedium,
-            color = TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Surface(
             modifier = Modifier
@@ -1158,24 +1159,24 @@ fun MdbDateRangeScheduleField(
                     modalOpen = true
                 },
             shape = CircleShape,
-            color = SurfaceMuted,
-            border = BorderStroke(1.dp, if (modalOpen) IndigoAccent else ControlRing)
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(1.dp, if (modalOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
         ) {
             Row(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = IndigoAccent, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Text(
                     text = rangeLabel,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (parsedStart != null) TextPrimary else TextSecondary,
+                    color = if (parsedStart != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                     maxLines = 1
                 )
-                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
 
@@ -1195,17 +1196,17 @@ fun MdbDateRangeScheduleField(
                             modalOpen = true
                         },
                     shape = CircleShape,
-                    color = SurfaceMuted,
-                    border = BorderStroke(1.dp, ControlRing)
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(Icons.Rounded.Schedule, contentDescription = null, tint = IndigoAccent, modifier = Modifier.size(15.dp))
-                        Text("$lbl: ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                        Text(formatted, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Icon(Icons.Rounded.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(15.dp))
+                        Text("$lbl: ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(formatted, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -1270,7 +1271,7 @@ private fun MdbDateRangeScheduleModal(
                     scaleY = scale
                 },
             shape = RoundedCornerShape(22.dp),
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -1282,7 +1283,7 @@ private fun MdbDateRangeScheduleModal(
                         "Schedule Date & Time",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = NavyPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(end = 36.dp)
                     )
 
@@ -1297,7 +1298,7 @@ private fun MdbDateRangeScheduleModal(
                             listOf(1L to "1 Day", 3L to "3 Days", 5L to "5-Day FDP").forEach { (days, lbl) ->
                                 Surface(
                                     shape = CircleShape,
-                                    color = SurfaceMuted,
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.clip(CircleShape).clickable {
                                         rangeEnd = rangeStart.plusDays(days - 1L)
                                         pickingFirst = null
@@ -1307,7 +1308,7 @@ private fun MdbDateRangeScheduleModal(
                                         lbl,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = TextPrimary,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                     )
                                 }
@@ -1321,21 +1322,21 @@ private fun MdbDateRangeScheduleModal(
                         ) {
                             IconButton(
                                 onClick = { visibleMonth = visibleMonth.minusMonths(1) },
-                                modifier = Modifier.size(32.dp).clip(CircleShape).background(SurfaceMuted)
+                                modifier = Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
                             ) {
-                                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month", tint = TextPrimary)
+                                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month", tint = MaterialTheme.colorScheme.onSurface)
                             }
                             Text(
                                 text = visibleMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             IconButton(
                                 onClick = { visibleMonth = visibleMonth.plusMonths(1) },
-                                modifier = Modifier.size(32.dp).clip(CircleShape).background(SurfaceMuted)
+                                modifier = Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
                             ) {
-                                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month", tint = TextPrimary)
+                                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month", tint = MaterialTheme.colorScheme.onSurface)
                             }
                         }
 
@@ -1344,7 +1345,7 @@ private fun MdbDateRangeScheduleModal(
                                 Text(
                                     text = wd,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1376,7 +1377,7 @@ private fun MdbDateRangeScheduleModal(
                                                     .weight(1f)
                                                     .height(34.dp)
                                                     .background(
-                                                        color = if (inRange && !(isStart && isEnd)) IndigoSoft else Color.Transparent,
+                                                        color = if (inRange && !(isStart && isEnd)) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                                                         shape = when {
                                                             isStart -> RoundedCornerShape(topStart = 17.dp, bottomStart = 17.dp)
                                                             isEnd -> RoundedCornerShape(topEnd = 17.dp, bottomEnd = 17.dp)
@@ -1413,7 +1414,7 @@ private fun MdbDateRangeScheduleModal(
                                                         text = dayNum.toString(),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         fontWeight = FontWeight.SemiBold,
-                                                        color = if (isStart || isEnd) SurfaceWhite else TextPrimary
+                                                        color = if (isStart || isEnd) SurfaceWhite else MaterialTheme.colorScheme.onSurface
                                                     )
                                                 }
                                             }
@@ -1437,12 +1438,12 @@ private fun MdbDateRangeScheduleModal(
                                 Surface(
                                     modifier = Modifier.weight(1f).clip(CircleShape).clickable { timePeriod = idx },
                                     shape = CircleShape,
-                                    color = if (on) IndigoSoft else Color.Transparent
+                                    color = if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
                                 ) {
                                     Text(
                                         lbl,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = if (on) IndigoAccent else TextSecondary,
+                                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontWeight = FontWeight.SemiBold,
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.padding(vertical = 6.dp)
@@ -1472,14 +1473,14 @@ private fun MdbDateRangeScheduleModal(
                                                     if (timeTarget == 0) activeStartTime = s else activeEndTime = s
                                                 },
                                             shape = CircleShape,
-                                            color = if (on) IndigoAccent else SurfaceMuted
+                                            color = if (on) IndigoAccent else MaterialTheme.colorScheme.surfaceVariant
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
                                                 Text(
                                                     formatTime12h(s).replace(" ", ""),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = if (on) SurfaceWhite else TextPrimary
+                                                    color = if (on) SurfaceWhite else MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                         }
@@ -1489,7 +1490,7 @@ private fun MdbDateRangeScheduleModal(
                         }
                     }
 
-                    HorizontalDivider(color = BorderSubtle)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1499,12 +1500,12 @@ private fun MdbDateRangeScheduleModal(
                             Text(
                                 "${rangeStart.format(DateTimeFormatter.ofPattern("MMM d"))} ${formatTime12h(activeStartTime)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 "→ ${rangeEnd.format(DateTimeFormatter.ofPattern("MMM d"))} ${formatTime12h(activeEndTime)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         P360PrimaryButton(
@@ -1522,9 +1523,9 @@ private fun MdbDateRangeScheduleModal(
                         .padding(6.dp)
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(SurfaceMuted)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close picker", tint = TextPrimary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Close, contentDescription = "Close picker", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
                 }
             }
         }

@@ -68,7 +68,7 @@ fun RoleDashboardScreen(
     LaunchedEffect(role) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = when (role) {
@@ -220,7 +220,7 @@ fun VerificationQueueScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = if (role == UserRole.HOD) "Pending Approvals" else "Verification Queue",
@@ -339,7 +339,7 @@ fun VerificationDetailScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Submission Verification", onBack = onBack) }
     ) { padding ->
         when (val s = detailState) {
@@ -361,7 +361,7 @@ fun VerificationDetailScreen(
                         Spacer(Modifier.height(8.dp))
                         Text(act?.title ?: "Academic Activity", style = MaterialTheme.typography.titleLarge)
                         Text("Faculty: ${act?.facultyName ?: "—"} • ${act?.departmentName ?: "—"}", style = MaterialTheme.typography.bodyMedium)
-                        HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 12.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
                         Text("Category: ${act?.activityType ?: "—"}", style = MaterialTheme.typography.bodySmall)
                         Text("Organizer: ${act?.organizer ?: "—"}", style = MaterialTheme.typography.bodySmall)
                         Text("Dates: ${act?.startDate ?: "—"} to ${act?.endDate ?: "—"}", style = MaterialTheme.typography.bodySmall)
@@ -491,7 +491,7 @@ fun IqacUserManagementScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "User Management",
@@ -646,7 +646,7 @@ fun CreateInstitutionUserScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = if (creatorRole == UserRole.HOD) "Add Faculty Member" else "Create User Account",
@@ -763,14 +763,14 @@ fun DepartmentAndFacultyScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = if (role == UserRole.HOD || role == UserRole.DEPARTMENT_INCHARGE) "Department Faculty" else "Departments & Faculty",
                 actions = {
                     if (onAddFacultyClick != null && tab == 1) {
                         IconButton(onClick = onAddFacultyClick) {
-                            Icon(Icons.Rounded.PersonAdd, contentDescription = "Add Faculty", tint = NavyPrimary)
+                            Icon(Icons.Rounded.PersonAdd, contentDescription = "Add Faculty", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -807,7 +807,7 @@ fun DepartmentAndFacultyScreen(
                                             Text("Faculty Count: ${dept.facultyCount} • HOD: ${dept.hodName ?: "Assigned"}", style = MaterialTheme.typography.bodySmall)
                                         }
                                         if (onOpenDepartmentDetail != null) {
-                                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted)
+                                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
                                 }
@@ -829,10 +829,10 @@ fun DepartmentAndFacultyScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(fac.resolvedName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                             Text("${fac.designation ?: "Faculty"} • ${fac.departmentName ?: "Department"}", style = MaterialTheme.typography.bodySmall)
-                                            Text(fac.email, style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                                            Text(fac.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         if (onOpenFacultyDetail != null) {
-                                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted)
+                                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
                                 }
@@ -894,7 +894,7 @@ fun ReportsScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Reports & Accreditation", subtitle = role.shortLabel, onBack = onBack) }
     ) { padding ->
         LazyColumn(
@@ -1199,7 +1199,7 @@ fun DepartmentDetailScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = department.name, subtitle = "Code: ${department.code}", onBack = onBack) }
     ) { padding ->
         if (loading) {
@@ -1263,7 +1263,7 @@ fun FacultyDetailScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = faculty.resolvedName, subtitle = faculty.departmentName ?: "Faculty", onBack = onBack) }
     ) { padding ->
         if (loading) {
@@ -1323,7 +1323,7 @@ fun AccreditationScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Accreditation & AQAR", subtitle = "Criteria Progress", onBack = onBack) }
     ) { padding ->
         when (val s = criteriaState) {
@@ -1365,7 +1365,7 @@ fun AccreditationScreen(
                                     style = MaterialTheme.typography.titleSmall,
                                     modifier = Modifier.weight(1f)
                                 )
-                                Text("${c.progress}%", style = MaterialTheme.typography.labelMedium, color = NavyPrimary)
+                                Text("${c.progress}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             }
                             Spacer(Modifier.height(6.dp))
                             LinearProgressIndicator(progress = { (c.progress / 100f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())

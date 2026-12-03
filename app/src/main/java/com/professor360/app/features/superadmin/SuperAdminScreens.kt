@@ -80,7 +80,7 @@ fun SuperAdminDashboardScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Platform Administration",
@@ -107,13 +107,13 @@ fun SuperAdminDashboardScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
-                        P360Card(containerColor = IndigoSoft, borderColor = IndigoAccent.copy(alpha = 0.2f)) {
+                        P360Card(containerColor = MaterialTheme.colorScheme.primaryContainer, borderColor = IndigoAccent.copy(alpha = 0.2f)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = NavyPrimary)
+                                Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Text(
                                     "Platform privacy active: Institutional faculty activities, certificates, and academic records are strictly isolated from Super Admin.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = NavyPrimaryDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -170,7 +170,7 @@ fun SuperAdminDashboardScreen(
                                 value = "₹${billingSummary!!.totalRevenue.toLong()}",
                                 icon = Icons.Rounded.Payments,
                                 tint = NavyPrimary,
-                                containerTint = IndigoSoft,
+                                containerTint = MaterialTheme.colorScheme.primaryContainer,
                                 onClick = onNavigateSubscriptions
                             )
                         }
@@ -235,7 +235,7 @@ fun InstitutionListScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Institutions",
@@ -323,7 +323,7 @@ fun InstitutionDetailScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Institution Details", onBack = onBack) }
     ) { padding ->
         Column(
@@ -334,7 +334,7 @@ fun InstitutionDetailScreen(
                 Text(currentInst.name, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(6.dp))
                 SubscriptionStatusBadge(currentInst.subscriptionStatus ?: if (currentInst.isActive) "ACTIVE" else "SUSPENDED")
-                HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
                 DetailRow("Institution Code", currentInst.code)
                 DetailRow("Type", currentInst.institutionType ?: "—")
                 DetailRow("Affiliated University", currentInst.affiliatedUniversity ?: "—")
@@ -396,7 +396,7 @@ fun InstitutionDetailScreen(
 @Composable
 private fun DetailRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }
@@ -455,7 +455,7 @@ fun InstitutionRegistrationScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Institution Onboarding", subtitle = "Step $step of 4", onBack = onBack) }
     ) { padding ->
         Column(
@@ -673,7 +673,7 @@ fun SuperAdminSubscriptionsScreen(api: Professor360Api) {
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Plans & Subscriptions",
@@ -713,7 +713,7 @@ fun SuperAdminSubscriptionsScreen(api: Professor360Api) {
                                         SubscriptionStatusBadge(sub.status)
                                     }
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                                        Text("$validityText (${effectiveExpiry?.take(10) ?: "—"})", style = MaterialTheme.typography.bodySmall, color = NavyPrimary, fontWeight = FontWeight.Medium)
+                                        Text("$validityText (${effectiveExpiry?.take(10) ?: "—"})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
                                         Text(if (sub.autoRenew) "Auto-Renew: ON" else "Manual Renewal", style = MaterialTheme.typography.labelSmall, color = TealSecondary)
                                     }
                                     Text("Tap to view subscription details", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
@@ -736,13 +736,13 @@ fun SuperAdminSubscriptionsScreen(api: Professor360Api) {
                                 P360Card(onClick = { editingPlan = plan }) {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                         Text(plan.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                                        Text("Edit", style = MaterialTheme.typography.labelMedium, color = NavyPrimary)
+                                        Text("Edit", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                     }
                                     val priceVal = plan.annualPrice ?: plan.monthlyPrice ?: plan.price
                                     Text(
                                         text = if (priceVal != null) "${plan.currency} $priceVal / ${plan.billingCycle ?: "term"}" else "Configured on backend",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = NavyPrimary
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                     if (!plan.description.isNullOrBlank()) {
                                         Text(plan.description, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
@@ -874,7 +874,7 @@ fun PlatformSettingsScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Platform Settings", subtitle = "Health & Maintenance", onBack = onBack) }
     ) { padding ->
         Column(
@@ -954,7 +954,7 @@ fun SuperAdminSupportScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Technical Support", subtitle = "Platform Tickets", onBack = onBack) }
     ) { padding ->
         when (val s = state) {
@@ -972,9 +972,9 @@ fun SuperAdminSupportScreen(
                         P360Card {
                             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                 Text(t.subject, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                Text(t.status, style = MaterialTheme.typography.labelSmall, color = NavyPrimary)
+                                Text(t.status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             }
-                            Text("${t.category} • Priority: ${t.priority}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            Text("${t.category} • Priority: ${t.priority}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(t.description, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 P360OutlinedButton(

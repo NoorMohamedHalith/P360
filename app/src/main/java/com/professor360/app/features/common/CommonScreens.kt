@@ -117,7 +117,7 @@ fun InstitutionSelectionScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Professor360",
@@ -193,10 +193,10 @@ fun InstitutionSelectionScreen(
                                             modifier = Modifier
                                                 .size(44.dp)
                                                 .clip(RoundedCornerShape(12.dp))
-                                                .background(IndigoSoft),
+                                                .background(MaterialTheme.colorScheme.primaryContainer),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(Icons.Rounded.AccountBalance, contentDescription = null, tint = NavyPrimary)
+                                            Icon(Icons.Rounded.AccountBalance, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(inst.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -213,7 +213,7 @@ fun InstitutionSelectionScreen(
                                                 )
                                             }
                                         }
-                                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextSecondary)
+                                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -242,7 +242,7 @@ fun LoginScreen(
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Institutional Sign In",
@@ -259,11 +259,11 @@ fun LoginScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (institution != null) {
-                P360Card(containerColor = IndigoSoft, borderColor = IndigoAccent.copy(alpha = 0.25f)) {
+                P360Card(containerColor = MaterialTheme.colorScheme.primaryContainer, borderColor = IndigoAccent.copy(alpha = 0.25f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("SELECTED INSTITUTION", style = MaterialTheme.typography.labelSmall, color = NavyPrimary)
-                            Text(institution.name, style = MaterialTheme.typography.titleMedium, color = NavyPrimaryDark)
+                            Text("SELECTED INSTITUTION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(institution.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text("Code: ${institution.code}", style = MaterialTheme.typography.bodySmall)
                         }
                         TextButton(onClick = onChangeInstitution) {
@@ -358,8 +358,8 @@ fun LoginScreen(
                 Text("Platform Super Admin Sign-In")
             }
 
-            P360Card(containerColor = IndigoSoft.copy(alpha = 0.45f), borderColor = IndigoAccent.copy(alpha = 0.25f)) {
-                Text("Preview / Sample Mode (1-Tap Role Login)", style = MaterialTheme.typography.labelLarge, color = NavyPrimary)
+            P360Card(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), borderColor = IndigoAccent.copy(alpha = 0.25f)) {
+                Text("Preview / Sample Mode (1-Tap Role Login)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(
                     "Test any role instantly with IFET College of Engineering & Tamil Nadu sample data.",
                     style = MaterialTheme.typography.bodySmall,
@@ -406,7 +406,7 @@ fun SuperAdminLoginScreen(
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(title = "Super Admin Portal", onBack = onBackToInstitutions)
         }
@@ -421,7 +421,7 @@ fun SuperAdminLoginScreen(
         ) {
             P360Card {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, tint = NavyPrimary, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
                     Column {
                         Text("Platform Administration", style = MaterialTheme.typography.titleLarge)
                         Text("Direct login without institution selection", style = MaterialTheme.typography.bodySmall)
@@ -499,7 +499,7 @@ fun ForgotPasswordScreen(
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Forgot Password", onBack = onBack) }
     ) { padding ->
         Column(
@@ -594,7 +594,7 @@ fun ResetPasswordScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = title, onBack = onBack) }
     ) { padding ->
         Column(
@@ -830,8 +830,8 @@ fun ProfileScreen(
             }
 
             if (onSwitchPreviewRole != null) {
-                P360Card(containerColor = IndigoSoft.copy(alpha = 0.45f), borderColor = IndigoAccent.copy(alpha = 0.25f)) {
-                    Text("Switch Preview Role (Sample Mode)", style = MaterialTheme.typography.titleSmall, color = NavyPrimary)
+                P360Card(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), borderColor = IndigoAccent.copy(alpha = 0.25f)) {
+                    Text("Switch Preview Role (Sample Mode)", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                     Text(
                         "Switch instantly between roles using IFET College of Engineering & Tamil Nadu sample data.",
                         style = MaterialTheme.typography.bodySmall,
@@ -889,8 +889,8 @@ private fun ProfileMetaRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = TextPrimary)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -901,7 +901,7 @@ private fun ProfileActionItem(
     onClick: () -> Unit,
     isDestructive: Boolean = false
 ) {
-    val tint = if (isDestructive) ErrorRose else TextPrimary
+    val tint = if (isDestructive) ErrorRose else MaterialTheme.colorScheme.onSurface
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -913,7 +913,7 @@ private fun ProfileActionItem(
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge, color = tint, modifier = Modifier.weight(1f))
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted)
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -941,7 +941,7 @@ internal fun PasswordRulesChecklist(password: String) {
             Text(
                 text = "${if (met) "✓" else "○"} $label",
                 style = MaterialTheme.typography.labelSmall,
-                color = if (met) TealSecondary else TextSecondary
+                color = if (met) TealSecondary else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -965,7 +965,7 @@ fun ChangePasswordScreen(api: Professor360Api, onBack: () -> Unit) {
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Change Password", onBack = onBack) }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(P360Spacing.lg)) {
@@ -1042,7 +1042,7 @@ fun NotificationsScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Notifications",
@@ -1074,7 +1074,7 @@ fun NotificationsScreen(
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                             items(items, key = { it.id }) { n ->
                                 P360Card(
-                                    containerColor = if (n.isRead) SurfaceWhite else IndigoSoft.copy(alpha = 0.55f),
+                                    containerColor = if (n.isRead) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                                     onClick = {
                                         scope.launch {
                                             if (!n.isRead) {
@@ -1096,7 +1096,7 @@ fun NotificationsScreen(
                                     Spacer(Modifier.height(4.dp))
                                     Text(n.message, style = MaterialTheme.typography.bodyMedium)
                                     if (!n.createdAt.isNullOrBlank()) {
-                                        Text(n.createdAt.take(10), style = MaterialTheme.typography.bodySmall, color = TextMuted, modifier = Modifier.padding(top = 6.dp))
+                                        Text(n.createdAt.take(10), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                                     }
                                 }
                             }
@@ -1132,7 +1132,7 @@ fun HelpSupportScreen(api: Professor360Api, onBack: () -> Unit) {
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Help & Support", onBack = onBack) }
     ) { padding ->
         Column(
@@ -1204,7 +1204,7 @@ fun HelpSupportScreen(api: Professor360Api, onBack: () -> Unit) {
                             P360Card {
                                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                     Text(t.subject, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                    Text(t.status, style = MaterialTheme.typography.labelSmall, color = NavyPrimary)
+                                    Text(t.status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Text(t.description, style = MaterialTheme.typography.bodySmall, maxLines = 3)
@@ -1230,7 +1230,7 @@ fun SettingsScreen(
     var instSaveMsg by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Settings", onBack = onBack) }
     ) { padding ->
         Column(
@@ -1288,9 +1288,9 @@ fun SettingsScreen(
                 Text("Security & Environment", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
                 ProfileActionItem("Change Password", Icons.Rounded.LockReset, onChangePassword)
-                HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 8.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 8.dp))
                 val updState by appViewModel.updateState.collectAsState()
-                Text("App Updates (GitHub Direct OTA)", style = MaterialTheme.typography.labelLarge, color = NavyPrimary)
+                Text("App Updates (GitHub Direct OTA)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = when (val u = updState) {
@@ -1302,7 +1302,7 @@ fun SettingsScreen(
                         else -> "Current version: v${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
                 P360OutlinedButton(
@@ -1310,9 +1310,9 @@ fun SettingsScreen(
                     icon = Icons.Rounded.SystemUpdate,
                     onClick = { appViewModel.checkForAppUpdate(manual = true) }
                 )
-                HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 8.dp))
-                Text("Backend API: ${BuildConfig.BASE_API_URL}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
-                Text("App Version: ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 8.dp))
+                Text("Backend API: ${BuildConfig.BASE_API_URL}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("App Version: ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

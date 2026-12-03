@@ -178,8 +178,8 @@ fun KpiSummaryCard(
     title: String,
     value: String,
     icon: ImageVector,
-    tint: Color = NavyPrimary,
-    containerTint: Color = IndigoSoft,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    containerTint: Color = MaterialTheme.colorScheme.primaryContainer,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
 ) {
@@ -203,20 +203,20 @@ fun KpiSummaryCard(
                     MdbCountUp(
                         targetValue = numeric,
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 } else {
                     Text(
                         text = value,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -243,7 +243,7 @@ fun AcademicStatusBadge(statusString: String, modifier: Modifier = Modifier) {
         status == AcademicStatus.PENDING_IQAC -> Quadruple(OrangeIqacSoft, OrangeIqacBorder, OrangeIqac, Icons.Rounded.PendingActions)
         status == AcademicStatus.SUBMITTED || status == AcademicStatus.RESUBMITTED ->
             Quadruple(InfoBlueSoft, InfoBlueBorder, InfoBlue, Icons.Rounded.UploadFile)
-        else -> Quadruple(SurfaceMuted, BorderSubtle, TextSecondary, Icons.Rounded.EditNote)
+        else -> Quadruple(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.onSurfaceVariant, Icons.Rounded.EditNote)
     }
 
     StatusBadgePill(
@@ -273,7 +273,7 @@ fun SubscriptionStatusBadge(statusString: String?, modifier: Modifier = Modifier
 @Composable
 fun RoleBadge(role: UserRole, modifier: Modifier = Modifier) {
     val (bg, fg) = when (role) {
-        UserRole.SUPER_ADMIN -> SurfaceMuted to TextPrimary
+        UserRole.SUPER_ADMIN -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurface
         UserRole.COLLEGE_MANAGEMENT -> WarningAmberSoft to WarningAmber
         UserRole.IQAC -> TealSoft to TealSecondary
         UserRole.HOD -> PurpleHodSoft to PurpleHod
@@ -387,7 +387,7 @@ fun P360OutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: ImageVector? = null,
-    tint: Color = NavyPrimary
+    tint: Color = MaterialTheme.colorScheme.primary
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -442,22 +442,22 @@ fun P360TextField(
             value = value,
             onValueChange = onValueChange,
             label = { Text(label) },
-            placeholder = if (placeholder.isNotBlank()) ({ Text(placeholder, color = TextMuted) }) else null,
+            placeholder = if (placeholder.isNotBlank()) ({ Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant) }) else null,
             singleLine = singleLine,
             enabled = enabled,
             isError = isError || !errorMessage.isNullOrBlank(),
-            leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null, tint = TextSecondary) } },
+            leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
             trailingIcon = trailingIcon,
             visualTransformation = visualTransformation,
             shape = RoundedCornerShape(P360Spacing.inputRadius),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = SurfaceWhite,
-                unfocusedContainerColor = SurfaceWhite,
-                disabledContainerColor = SurfaceMuted,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 focusedBorderColor = IndigoAccent,
-                unfocusedBorderColor = ControlRing
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline
             ),
             modifier = Modifier.fillMaxWidth()
         )
@@ -494,7 +494,7 @@ fun <T> P360DropdownField(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, bottom = 5.dp)
         )
         ExposedDropdownMenuBox(
@@ -508,10 +508,10 @@ fun <T> P360DropdownField(
                     .height(46.dp)
                     .menuAnchor(MenuAnchorType.PrimaryNotEditable),
                 shape = CircleShape,
-                color = if (expanded) SurfaceWhite else SurfaceMuted,
+                color = if (expanded) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
                 border = BorderStroke(
                     width = if (expanded) 1.5.dp else 1.dp,
-                    color = if (expanded) IndigoAccent else ControlRing
+                    color = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                 )
             ) {
                 Row(
@@ -525,7 +525,7 @@ fun <T> P360DropdownField(
                         text = selectedItem?.let(itemLabel) ?: placeholder,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = if (selectedItem != null) TextPrimary else TextMuted,
+                        color = if (selectedItem != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -533,7 +533,7 @@ fun <T> P360DropdownField(
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = if (expanded) IndigoAccent else TextSecondary,
+                        tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(20.dp)
                             .graphicsLayer { rotationZ = chevRotation }
@@ -545,7 +545,7 @@ fun <T> P360DropdownField(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
                 shape = RoundedCornerShape(16.dp),
-                containerColor = SurfaceWhite
+                containerColor = MaterialTheme.colorScheme.surface
             ) {
                 items.forEach { item ->
                     val isSelected = item == selectedItem
@@ -553,7 +553,7 @@ fun <T> P360DropdownField(
                         modifier = Modifier
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) IndigoSoft else Color.Transparent),
+                            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent),
                         text = {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -564,7 +564,7 @@ fun <T> P360DropdownField(
                                     text = itemLabel(item),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (isSelected) IndigoAccent else TextPrimary,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.weight(1f)
                                 )
                                 if (isSelected) {
@@ -638,8 +638,8 @@ fun ErrorStateView(
     if (isOffline) {
         MdbErrorPage(
             motif = MdbErrorMotif.SIGNAL,
-            toneFg = TextSecondary,
-            toneSoft = SurfaceMuted,
+            toneFg = MaterialTheme.colorScheme.onSurfaceVariant,
+            toneSoft = MaterialTheme.colorScheme.surfaceVariant,
             pillLabel = "Offline",
             title = "You're offline",
             description = message,
@@ -709,7 +709,7 @@ fun SessionExpiredDialog(onSignInAgain: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = {}) {
         Surface(
             shape = RoundedCornerShape(P360Spacing.radiusLg),
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 520.dp)
@@ -768,13 +768,13 @@ fun EvidenceUploadCard(
 ) {
     var showCertificatePreview by remember { mutableStateOf(false) }
 
-    P360Card(modifier = modifier, borderColor = if (state.uploadError != null) ErrorRoseBorder else BorderSubtle) {
+    P360Card(modifier = modifier, borderColor = if (state.uploadError != null) ErrorRoseBorder else MaterialTheme.colorScheme.outline) {
         Text("Supporting Evidence / Certificate", style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(4.dp))
         Text(
             "Accepted formats: PDF, JPG, PNG (max 10 MB)",
             style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(12.dp))
 
@@ -804,14 +804,14 @@ fun EvidenceUploadCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(SurfaceMuted)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = if (state.mimeType.contains("pdf")) Icons.Rounded.PictureAsPdf else Icons.Rounded.Image,
                     contentDescription = null,
-                    tint = NavyPrimary
+                    tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -819,7 +819,7 @@ fun EvidenceUploadCard(
                         text = state.fileName.ifBlank { "Selected Document" },
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -831,7 +831,7 @@ fun EvidenceUploadCard(
                     }
                 }
                 IconButton(onClick = onPickFile) {
-                    Icon(Icons.Rounded.SwapHoriz, contentDescription = "Replace file", tint = NavyPrimary)
+                    Icon(Icons.Rounded.SwapHoriz, contentDescription = "Replace file", tint = MaterialTheme.colorScheme.primary)
                 }
                 IconButton(onClick = { showCertificatePreview = true }) {
                     Icon(Icons.Rounded.Visibility, contentDescription = "Preview certificate", tint = IndigoAccent)
@@ -914,7 +914,7 @@ fun ApprovalTimelineCard(
                     val dotColor = when {
                         step.isRejected -> ErrorRose
                         step.isDone -> SuccessGreen
-                        else -> BorderSubtle
+                        else -> MaterialTheme.colorScheme.outline
                     }
                     Box(
                         modifier = Modifier
@@ -927,23 +927,23 @@ fun ApprovalTimelineCard(
                             modifier = Modifier
                                 .width(2.dp)
                                 .height(34.dp)
-                                .background(if (step.isDone) SuccessGreenBorder else BorderSubtle)
+                                .background(if (step.isDone) SuccessGreenBorder else MaterialTheme.colorScheme.outline)
                         )
                     }
                 }
                 Column(modifier = Modifier.weight(1f).padding(bottom = 12.dp)) {
                     Text(step.title, style = MaterialTheme.typography.titleSmall)
-                    Text(step.subtitle, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text(step.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (!step.comment.isNullOrBlank()) {
                         Surface(
                             modifier = Modifier.padding(top = 4.dp),
-                            color = if (step.isRejected) ErrorRoseSoft else SurfaceMuted,
+                            color = if (step.isRejected) ErrorRoseSoft else MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
                                 text = step.comment,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (step.isRejected) ErrorRose else TextPrimary,
+                                color = if (step.isRejected) ErrorRose else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(8.dp)
                             )
                         }
@@ -1020,7 +1020,7 @@ fun CertificatePreviewDialog(
                     this.alpha = alpha
                 },
             shape = RoundedCornerShape(20.dp),
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -1034,7 +1034,7 @@ fun CertificatePreviewDialog(
                     Text(
                         "CERTIFICATE PREVIEW",
                         style = MaterialTheme.typography.labelMedium,
-                        color = IndigoAccent,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -1047,13 +1047,13 @@ fun CertificatePreviewDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 180.dp, max = 320.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(SurfaceMuted)
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                         )
                     } else {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            color = Color(0xFFF9FBF8),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             border = BorderStroke(1.5.dp, IndigoAccent.copy(alpha = 0.28f))
                         ) {
                             Column(
@@ -1065,22 +1065,22 @@ fun CertificatePreviewDialog(
                                     modifier = Modifier
                                         .size(44.dp)
                                         .clip(CircleShape)
-                                        .background(IndigoSoft),
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, tint = IndigoAccent)
+                                    Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 }
                                 Text(
                                     text = state.fileName.ifBlank { "Attached Certificate" },
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = NavyPrimary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
                                     text = if (state.fileSizeBytes > 0) "${(state.fileSizeBytes / 1024).coerceAtLeast(1)} KB • ${state.mimeType}" else state.mimeType,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 if (state.uri != null) {
                                     P360PrimaryButton(
@@ -1110,12 +1110,12 @@ fun CertificatePreviewDialog(
                         .padding(6.dp)
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(SurfaceMuted)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = "Close certificate preview",
-                        tint = TextPrimary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -1149,7 +1149,7 @@ fun EvidenceViewerList(documents: List<EvidenceDocumentDto>) {
                         Icon(
                             if (isImage) Icons.Rounded.Image else Icons.Rounded.PictureAsPdf,
                             contentDescription = null,
-                            tint = NavyPrimary
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(

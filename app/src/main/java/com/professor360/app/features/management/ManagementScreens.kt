@@ -47,7 +47,7 @@ fun ManagementSubscriptionGateScreen(
     LaunchedEffect(Unit) { loadPlans() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Activate Subscription",
@@ -95,8 +95,8 @@ fun ManagementSubscriptionGateScreen(
                             val isSelected = selectedPlan?.id == plan.id
                             P360Card(
                                 onClick = { selectedPlan = plan },
-                                borderColor = if (isSelected) NavyPrimary else BorderSubtle,
-                                containerColor = if (isSelected) IndigoSoft.copy(alpha = 0.5f) else SurfaceWhite
+                                borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surface
                             ) {
                                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                     Text(plan.name, style = MaterialTheme.typography.titleMedium)
@@ -106,7 +106,7 @@ fun ManagementSubscriptionGateScreen(
                                 Text(
                                     text = if (displayPrice != null) "${plan.currency} $displayPrice" else "Contact sales / configured pricing",
                                     style = MaterialTheme.typography.titleLarge,
-                                    color = NavyPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 if (plan.durationDays != null) {
                                     Text("Validity: ${plan.durationDays} days", style = MaterialTheme.typography.bodySmall)
@@ -125,7 +125,7 @@ fun ManagementSubscriptionGateScreen(
                                 Text("Checkout Summary", style = MaterialTheme.typography.titleMedium)
                                 Spacer(Modifier.height(6.dp))
                                 Text("Selected Plan: ${selectedPlan!!.name}", style = MaterialTheme.typography.bodyMedium)
-                                Text("Payment Gateway: Razorpay (deferred in QA)", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                Text("Payment Gateway: Razorpay (deferred in QA)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (!statusMessage.isNullOrBlank()) {
                                     Spacer(Modifier.height(8.dp))
                                     Text(
@@ -201,7 +201,7 @@ fun OneTimeIqacSetupScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Create IQAC Coordinator",
@@ -214,11 +214,11 @@ fun OneTimeIqacSetupScreen(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(P360Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            P360Card(containerColor = IndigoSoft, borderColor = IndigoAccent.copy(alpha = 0.25f)) {
+            P360Card(containerColor = MaterialTheme.colorScheme.primaryContainer, borderColor = IndigoAccent.copy(alpha = 0.25f)) {
                 Text(
                     "Management creates exactly one IQAC Coordinator account. After creation, the IQAC Coordinator manages HOD, Department In-charge, and Faculty accounts.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = NavyPrimaryDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -308,7 +308,7 @@ fun ManagementDashboardScreen(
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             P360TopBar(
                 title = "Management Overview",
@@ -442,7 +442,7 @@ fun ManagementBillingScreen(api: Professor360Api) {
     LaunchedEffect(Unit) { load() }
 
     Scaffold(
-        containerColor = BackgroundNeutral,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { P360TopBar(title = "Subscription & Billing") }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -501,7 +501,7 @@ fun ManagementBillingScreen(api: Professor360Api) {
                                 P360Card {
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                         Text("Invoice #${inv.invoiceNumber}", style = MaterialTheme.typography.titleSmall)
-                                        Text("${inv.currency} ${inv.amount}", style = MaterialTheme.typography.titleSmall, color = NavyPrimary)
+                                        Text("${inv.currency} ${inv.amount}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                                     }
                                     Text("Status: ${inv.status} • Issued: ${inv.issuedAt?.take(10) ?: "—"}", style = MaterialTheme.typography.bodySmall)
                                 }
